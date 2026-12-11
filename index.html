@@ -316,8 +316,8 @@
 
 <script>
   // ===== 版番号と、開いたときの最新版チェック =====
-  // アプリを直したら、この版番号を必ず上げる（例 2026-12-11a → 2026-12-11c）
-  const APP_VERSION = '2026-12-11c';
+  // アプリを直したら、この版番号を必ず上げる（例 2026-12-11a → 2026-12-12a）
+  const APP_VERSION = '2026-12-12a';
   (function checkForNewerVersion(){
     if (location.protocol === 'file:') return;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
@@ -415,7 +415,7 @@
   const T = {
   ja: {
     appTitle:'動かしてわかる透析のしくみ', appSub:'— 拡散と濾過で、何がどれだけ抜けるか',
-    feedbackTxt:'不具合報告', otherAppTxt:'TMPアプリ', otherAppTitle:'動かしてわかるTMP（圧と濾過）へ',
+    feedbackTxt:'不具合報告', otherAppTxt:'TMPアプリ', otherAppTitle:'動かしてわかるTMP（圧力と濾過のしくみ）へ',
     tabSim:'シミュレーター', tabScen:'シナリオ・問題', tabTips:'豆知識・解説',
     chartTitle:'同じ仮想膜での瞬間クリアランスの比較', chartSub:'単純化モデルの推定値（mL/min）',
     legDiff:'拡散の推定分', legConv:'濾過による上乗せの推定分',
