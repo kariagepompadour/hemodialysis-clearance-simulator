@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動かしてわかる透析のしくみ</title>
+<meta name="description" content="HD・前希釈HDF・後希釈HDFで、尿素とβ2-MGのクリアランスがどう変わるかを、条件を動かしながら比べる教材です。">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#141f38; --panel2:#1a2742; --line:#2c3c5c;
+    --text:#eef2fb; --muted:#9db0cf; --accent:#38bdf8; --conv:#f59e0b;
+    --good:#10b981; --warn:#f59e0b; --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(1100px 650px at 12% -8%, #16233f 0%, var(--bg) 46%), var(--bg);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP",system-ui,-apple-system,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(180deg,#16213c,#121b32);border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+  .title-area{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{background:#0d9488;color:#fff;font-size:9.5px;font-weight:bold;padding:2px 6px;border-radius:4px;letter-spacing:.03em}
+  header h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.02em}
+  header h1 .sub{color:var(--muted);font-weight:400;font-size:12px;margin-left:8px}
+  .hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font-family:inherit;cursor:pointer}
+  .pill{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font-size:12px;text-decoration:none;display:inline-block}
+  .pill:hover{border-color:var(--accent)}
+  #otherAppLink{color:#7dd3fc}
+  .tabbar{position:sticky;top:0;z-index:30;display:flex;gap:4px;padding:8px 16px 0;background:#0e172b;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tab{background:transparent;border:1px solid transparent;border-bottom:none;color:var(--muted);padding:9px 18px;border-radius:10px 10px 0 0;font-size:13px;font-weight:700;margin-bottom:-1px;white-space:nowrap}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--panel);border-color:var(--line);color:var(--accent)}
+  main{max-width:1280px;margin:0 auto;padding:16px}
+  .view{display:none}
+  .view.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  h2{font-size:15px;margin:0 0 8px}
+  h3{font-size:14px;margin:14px 0 6px;color:var(--accent)}
+  p{line-height:1.7;margin:6px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+
+  /* ===== simulator ===== */
+  .simGrid{display:grid;grid-template-columns:310px minmax(0,1fr);grid-template-areas:"side chart" "side info";column-gap:16px;align-items:start}
+  #chartCard{grid-area:chart;min-width:0}
+  #infoArea{grid-area:info;min-width:0}
+  #sliderCard{grid-area:side}
+  .chartHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .chartHead h2{margin:0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 2px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+  #chart{width:100%;height:auto;display:block;max-height:380px}
+  .mobileOnly{display:none}
+  .hdNote{font-size:11.5px;color:var(--muted);margin:4px 0 0;line-height:1.5}
+  .introBanner,.taskBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;background:rgba(56,189,248,0.08);font-size:13px}
+  .introBanner .txt{flex:1 1 220px}
+  .introBanner .go,.btnPrimary{background:var(--accent);color:#061018;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px}
+  .introBanner .x{background:transparent;border:none;color:var(--muted);font-size:16px;padding:2px 6px}
+  .taskBanner{display:none;flex-direction:column;align-items:stretch}
+  .taskBanner.show{display:flex}
+  .taskBanner .tname{font-weight:800;color:var(--accent)}
+  .taskBanner .ttext{line-height:1.7}
+  .taskBanner .tbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btnSub{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;font-size:12.5px}
+  .btnSub:disabled,.btnPrimary:disabled{opacity:.4;cursor:default}
+  .slider{margin:12px 0}
+  .slider .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px}
+  .slider .val{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .slider input{width:100%;accent-color:var(--accent);margin-top:4px;padding:8px 0;min-height:32px}
+  .slider .hint{font-size:11px;color:var(--muted);margin-top:1px}
+  .grpLabel{font-size:11px;color:var(--muted);letter-spacing:.05em;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;font-variant-numeric:tabular-nums}
+  .tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--muted);font-weight:400}
+  .tbl thead th{color:var(--text);font-weight:700}
+  .tbl .warnTxt{color:var(--warn);font-weight:700}
+  .tbl .badTxt{color:var(--bad);font-weight:700}
+  .split{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+  .infoGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ffBar{position:relative;height:16px;border-radius:8px;background:#0f172a;border:1px solid var(--line);margin:10px 0 18px;overflow:visible}
+  .ffFill{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+  .ffMark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#cbd5e1}
+  .ffMark span{position:absolute;top:22px;left:-10px;font-size:10.5px;color:var(--muted)}
+  .ffVal{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .eqText{line-height:1.8;font-size:13.5px}
+  .eqText b{color:var(--accent)}
+  .vol{font-size:12.5px}
+
+  /* ===== scenarios / problems ===== */
+  .scGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .scItem{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--text)}
+  .scItem:hover{border-color:var(--accent)}
+  .scItem .n{font-size:11px;color:var(--accent);font-weight:800}
+  .scItem .t{font-size:14px;font-weight:800;margin:3px 0}
+  .scItem .d{font-size:12px;color:var(--muted);line-height:1.6}
+  .quiz{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .quiz .q{font-weight:700;line-height:1.7}
+  .quiz label{display:block;padding:6px 8px;border-radius:8px;margin:4px 0;font-size:13px;line-height:1.6;cursor:pointer}
+  .quiz label:hover{background:#0f172a}
+  .quiz .ans{display:none;margin-top:8px;padding:10px;border-radius:8px;background:#0f172a;line-height:1.7;font-size:13px}
+  .quiz .ans.show{display:block}
+  .quiz .ok{color:var(--good);font-weight:800}
+  .quiz .ng{color:var(--bad);font-weight:800}
+  .quiz .qbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+  /* ===== tips ===== */
+  .tips details{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+  .tips summary{cursor:pointer;font-weight:800;font-size:14px}
+  .tips details[open] summary{color:var(--accent);margin-bottom:6px}
+  .tips p,.tips li{font-size:13.5px;line-height:1.8}
+  .tips ul{padding-left:20px;margin:6px 0}
+  .tips code{background:#0f172a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+  .tips pre{background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px;line-height:1.7}
+  .tips a{color:#7dd3fc}
+  .refs{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+  .refs a{color:#7dd3fc}
+  .credit{font-size:11px;color:var(--muted);text-align:center;margin:16px 0 4px;letter-spacing:.06em}
+
+
+  .perSess{color:#fbbf24;margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  /* ===== しくみを見る ===== */
+  .howSwitch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .howSwitch button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
+  .howSwitch button.active{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,0.1)}
+  .howCanvas{width:100%;display:block;margin:0 auto;background:#0f172a;border:1px solid var(--line);border-radius:12px}
+  #dfCanvas{max-width:760px}
+  .seg button:disabled{opacity:0.4;cursor:not-allowed}
+  .ctrlRow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .ctrlRow .lbl{font-size:12px;color:var(--muted);margin-right:6px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{background:transparent;border:none;color:var(--muted);font-size:12.5px;padding:6px 12px}
+  .seg button.active{background:var(--accent);color:#061018;font-weight:700}
+  .howGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px}
+  .howGrid ul,.howList{padding-left:20px;margin:6px 0}
+  .howGrid li,.howList li{font-size:13.5px;line-height:1.75;margin-bottom:4px}
+  .remain{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:8px 0;font-size:13px}
+  .remain .num{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:6px}
+  @media (max-width: 860px){ .howGrid{grid-template-columns:1fr} }
+  @media (max-width: 860px){
+    .simGrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "side" "info"}
+    #chartCard{position:sticky;top:var(--tab-h,42px);z-index:20;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+    #chartCard .hdNote{display:none}
+    #chartCard .hdNote.hdShort{display:block;margin-top:2px}
+    .mobileOnly{display:block}
+    .infoGrid{grid-template-columns:1fr}
+    header h1 .sub{display:block;margin-left:0}
+  }
+  @media (max-width: 860px) and (max-height: 520px){
+    #chartCard{position:static !important;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-area">
+    <span class="badge">HD CLEARANCE SIM</span>
+    <h1><span id="appTitle"></span><span class="sub" id="appSub"></span></h1>
+  </div>
+  <div class="hbtns">
+    <button class="pill" id="langBtn" onclick="toggleLang()">EN</button>
+    <a class="pill" id="readmeLink" href="https://github.com/kariagepompadour/hemodialysis-clearance-simulator/blob/main/README.ja.md" target="_blank" rel="noopener">📖 README</a>
+    <a class="pill" id="feedbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLSeFubPbCMs8x3hFxMKXE5KsN56Ke3uGzG4L-SAMbI5nE-nPog/viewform" target="_blank" rel="noopener" onclick="return openFeedbackForm(event)">📮 <span id="feedbackTxt"></span></a>
+    <a class="pill" id="otherAppLink" href="https://kariagepompadour.github.io/hemodialysis-tmp-simulator/" target="_blank" rel="noopener">◀ <span id="otherAppTxt"></span></a>
+  </div>
+</header>
+
+<nav class="tabbar" id="tabbar" role="tablist">
+  <button class="tab active" role="tab" id="tabSim" aria-selected="true" onclick="showView('sim')"></button>
+  <button class="tab" role="tab" id="tabHow" aria-selected="false" onclick="showView('how')"></button>
+  <button class="tab" role="tab" id="tabScen" aria-selected="false" onclick="showView('scen')"></button>
+  <button class="tab" role="tab" id="tabTips" aria-selected="false" onclick="showView('tips')"></button>
+</nav>
+
+<main>
+  <!-- ===== シミュレーター ===== -->
+  <section class="view active" id="viewSim" role="tabpanel">
+    <div class="introBanner" id="introBanner" style="display:none">
+      <span class="txt" id="introTxt"></span>
+      <button class="go" id="introHow" onclick="dismissIntro();showView('how')"></button>
+      <button class="go" id="introGo" onclick="dismissIntro();startScenario(0)"></button>
+      <button class="x" onclick="dismissIntro()" aria-label="close">✕</button>
+    </div>
+    <div class="taskBanner" id="taskBanner">
+      <div class="tname" id="taskName"></div>
+      <div class="ttext" id="taskText"></div>
+      <div class="tbtns">
+        <button class="btnSub" id="taskPrev" onclick="stepScenario(-1)"></button>
+        <button class="btnPrimary" id="taskNext" onclick="stepScenario(1)"></button>
+        <button class="btnSub" id="taskEnd" onclick="endTask()"></button>
+      </div>
+    </div>
+
+    <div class="simGrid">
+      <div class="card" id="chartCard">
+        <div class="chartHead">
+          <h2 id="chartTitle"></h2>
+          <span class="muted small" id="chartSub"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i><span id="legDiff"></span></span>
+          <span><i style="background:var(--conv)"></i><span id="legConv"></span></span>
+        </div>
+        <svg id="chart" viewBox="0 0 640 300" role="img" aria-labelledby="chartTitle"></svg>
+        <p class="hdNote" id="hdNote"></p>
+        <p class="hdNote mobileOnly hdShort" id="hdShort"></p>
+      </div>
+
+      <div class="card" id="sliderCard">
+        <h2 id="sliderTitle"></h2>
+        <div id="sliders"></div>
+        <button class="btnSub" id="resetBtn" onclick="resetAll()" style="width:100%;margin-top:6px"></button>
+      </div>
+
+      <div id="infoArea">
+        <div class="infoGrid">
+          <div class="card">
+            <h2 id="eqTitle"></h2>
+            <div class="eqText" id="eqText"></div>
+          </div>
+          <div class="card">
+            <h2 id="ffTitle"></h2>
+            <div><span class="ffVal" id="ffVal"></span> <span class="small" id="ffStatus"></span></div>
+            <div class="ffBar"><div class="ffFill" id="ffFill"></div>
+              <div class="ffMark" style="left:62.5%"><span>25%</span></div>
+              <div class="ffMark" style="left:75%"><span>30%</span></div>
+            </div>
+            <p class="small muted" id="ffNote"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2 id="condTitle"></h2>
+          <table class="tbl" id="condTable"></table>
+          <div class="split" id="splitText"></div>
+        </div>
+        <div class="card">
+          <h2 id="volTitle"></h2>
+          <table class="tbl vol" id="volTable"></table>
+        </div>
+        <p class="hdNote mobileOnly" id="hdNote2"></p>
+        <p class="small muted" id="modelNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== しくみを見る ===== -->
+  <section class="view" id="viewHow" role="tabpanel">
+    <div class="howSwitch">
+      <button id="howBtnCl" class="active" onclick="setHowPage('cl')"></button>
+      <button id="howBtnDf" onclick="setHowPage('df')"></button>
+    </div>
+    <div class="card" id="howCl">
+      <h2 id="clTitle"></h2>
+      <p id="clLead"></p>
+      <div class="ctrlRow">
+        <span><span class="lbl" id="clModeLbl"></span><span class="seg">
+          <button data-seg="clMode" data-val="real" data-label="clModeReal" class="active" onclick="clSet('mode','real')"></button>
+          <button data-seg="clMode" data-val="cl" data-label="clModeCl" onclick="clSet('mode','cl')"></button></span></span>
+        <span><span class="lbl" id="clConcLbl"></span><span class="seg">
+          <button data-seg="clConc" data-val="full" data-label="clConcFull" class="active" onclick="clSet('conc','full')"></button>
+          <button data-seg="clConc" data-val="half" data-label="clConcHalf" onclick="clSet('conc','half')"></button></span></span>
+      </div>
+      <canvas class="howCanvas" id="clCanvas" aria-hidden="true"></canvas>
+      <p class="small muted" id="clBoxLegend"></p>
+      <div class="howGrid">
+        <ul id="clStats"></ul>
+        <ul id="clNotes"></ul>
+      </div>
+    </div>
+    <div class="card" id="howDf" style="display:none">
+      <h2 id="dfTitle"></h2>
+      <p id="dfLead"></p>
+      <div class="ctrlRow">
+        <span><span class="lbl" id="dfDialLbl"></span><span class="seg">
+          <button data-seg="dfDial" data-val="counter" data-label="dfCounter" class="active" onclick="dfSet('dial','counter')"></button>
+          <button data-seg="dfDial" data-val="co" data-label="dfCo" onclick="dfSet('dial','co')"></button>
+          <button data-seg="dfDial" data-val="stop" data-label="dfStop" onclick="dfSet('dial','stop')"></button></span></span>
+        <span><span class="lbl" id="dfFiltLbl"></span><span class="seg">
+          <button data-seg="dfFilt" data-val="off" data-label="dfFiltOff" class="active" onclick="dfSet('filt','off')"></button>
+          <button data-seg="dfFilt" data-val="on" data-label="dfFiltOn" onclick="dfSet('filt','on')"></button></span>
+          <span class="small muted" id="dfFiltStopNote" style="display:none;margin-left:6px"></span></span>
+        <button class="btnSub" id="dfPause" onclick="dfTogglePause()"></button>
+        <button class="btnSub" id="dfReset" onclick="dfRestart()"></button>
+      </div>
+      <canvas class="howCanvas" id="dfCanvas" aria-hidden="true"></canvas>
+      <div class="remain"><span id="dfRemain"></span>
+        <span><span style="color:#facc15">●</span> <span id="dfSmallLbl"></span><span class="num" id="dfSmallVal">—</span></span>
+        <span><span style="color:#c084fc">●</span> <span id="dfBigLbl"></span><span class="num" id="dfBigVal">—</span></span>
+      </div>
+      <h3 id="dfTry"></h3>
+      <ol class="howList" id="dfSteps"></ol>
+      <p class="small muted" id="dfNote"></p>
+    </div>
+  </section>
+
+  <!-- ===== シナリオ・問題 ===== -->
+  <section class="view" id="viewScen" role="tabpanel">
+    <div class="card">
+      <h2 id="scenTitle"></h2>
+      <p class="small muted" id="scenLead"></p>
+      <div class="scGrid" id="scenList"></div>
+    </div>
+    <div class="card">
+      <h2 id="quizTitle"></h2>
+      <p class="small muted" id="quizLead"></p>
+      <div id="quizList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 豆知識・解説 ===== -->
+  <section class="view" id="viewTips" role="tabpanel">
+    <div class="card tips">
+      <h2 id="tipsTitle"></h2>
+      <div id="tipsBody"></div>
+      <div class="refs" id="refsBox"></div>
+      <div class="credit" id="creditLine"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ===== 版番号と、開いたときの最新版チェック =====
+  // アプリを直したら、この版番号を必ず上げる（例 2026-12-11a → 2026-12-11c）
+  const APP_VERSION = '2026-12-11c';
+  (function checkForNewerVersion(){
+    if (location.protocol === 'file:') return;
+    fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(txt => {
+        const m = txt.match(/APP_VERSION = '([0-9a-z-]+)'/);
+        if (!m || m[1] === APP_VERSION) return;
+        try {
+          if (sessionStorage.getItem('clrsim-update-tried') === m[1]) return;
+          sessionStorage.setItem('clrsim-update-tried', m[1]);
+        } catch (e) { return; }
+        location.replace(location.pathname + '?v=' + m[1] + location.hash);
+      })
+      .catch(() => {});
+  })();
+
+  // ===== 計算モデル（単純化した教材用モデル） =====
+  // 溶質ごとの仮の膜パラメータ（ハイフラックス膜 2.1 m² 基準。同じ膜で面積だけ変えたとみなし、KoAを面積に比例させる）
+  const SOLUTES = {
+    urea: { KoA: 1100, S: 1.0, space: 'blood',  axisMax: 350, ticks: [0, 100, 200, 300] },  // 全血水に溶ける
+    b2m:  { KoA: 50,   S: 0.8, space: 'plasma', axisMax: 150, ticks: [0, 50, 100, 150] }    // 血漿水だけに溶ける
+  };
+  const REF_AREA = 2.1;
+  const FF_CAUTION = 0.25, FF_LIMIT = 0.30;
+
+  // 溶質が溶けている水の流量（mL/min）
+  function waterFlow(QB, Hct, space){
+    return space === 'blood' ? QB * (0.93 * (1 - Hct) + 0.72 * Hct) : QB * (1 - Hct) * 0.93;
+  }
+  // 拡散クリアランス（向流・Michaels式）。Qin = Qd のときは 0/0 になるので極限値を使う
+  function diffusiveK(Qin, Qd, KoA){
+    const r = Qin / Qd;
+    if (Math.abs(1 - r) < 1e-6) return KoA * Qin / (KoA + Qin);
+    const z = (KoA / Qin) * (1 - r);
+    const ez = Math.exp(z);
+    return Qin * (ez - 1) / (ez - r);
+  }
+  // 1方式・1溶質の推定クリアランス（患者側の流入水相濃度を基準）。mode: 'hd' | 'pre' | 'post'
+  function clearance(mode, sol, p){
+    const s = SOLUTES[sol];
+    const KoA = s.KoA * p.area / REF_AREA;
+    const Qe = waterFlow(p.QB, p.Hct, s.space);
+    const Qs = mode === 'pre' ? p.QsPre : mode === 'post' ? p.QsPost : 0;
+    const Qd = p.QDtotal - Qs;                        // 膜入口の透析液流量（補充液は総供給から取る）
+    const Quf = Qs + p.UFR;                           // 総濾過流量
+    if (Qd <= 0) return { ok:false, reason:'qd0' };
+    const QeP = waterFlow(p.QB, p.Hct, 'plasma');     // 血漿水流量：これ以上は濾過できない
+    if (mode !== 'pre' && Quf >= QeP) return { ok:false, reason:'overfilt' };
+    const Qin = mode === 'pre' ? Qe + Qs : Qe;        // 前希釈は薄まった血液が膜に入る
+    const kd = diffusiveK(Qin, Qd, KoA);
+    const kc = s.S * Quf * (1 - kd / Qin);            // 拡散で先に除かれた分を二重に数えない近似
+    const f = mode === 'pre' ? Qe / (Qe + Qs) : 1;    // 前希釈：患者側の濃度に換算
+    return { ok:true, total:(kd + kc) * f, diff:kd * f, conv:kc * f };
+  }
+  function postFF(p){ return (p.QsPost + p.UFR) / p.QB; }
+  // 前希釈と同じβ2-MGクリアランスになる後希釈補充量（濾過率30%以内でだけ探す）
+  function equivPost(p){
+    if (p.QsPre <= 0) return { kind:'none0' };
+    const pre = clearance('pre', 'b2m', p);
+    if (!pre.ok) return { kind:'na' };
+    const target = pre.total;
+    const kAt = q => clearance('post', 'b2m', Object.assign({}, p, { QsPost:q }));
+    const qmax = FF_LIMIT * p.QB - p.UFR;
+    if (qmax <= 0) return { kind:'nomatch', target };
+    const lo0 = kAt(0), hi0 = kAt(qmax);
+    if (!lo0.ok || !hi0.ok) return { kind:'nomatch', target };
+    if (lo0.total >= target) return { kind:'zero', target };
+    if (hi0.total < target) return { kind:'nomatch', target };
+    let lo = 0, hi = qmax;
+    for (let i = 0; i < 50; i++){
+      const m = (lo + hi) / 2;
+      if (kAt(m).total < target) lo = m; else hi = m;
+    }
+    const q = (lo + hi) / 2;
+    return { kind:'ok', target, qs:q, ff:(q + p.UFR) / p.QB, ratio:p.QsPre / q };
+  }
+
+  // ===== 状態 =====
+  const DEFAULTS = { QB:250, QDtotal:500, QsPre:200, QsPost:60, UFR:10, area:2.1, Hct:0.30, hours:4 };
+  let P = Object.assign({}, DEFAULTS);
+  let lang = 'ja';
+  let task = null;      // { kind:'scen', i, step } | { kind:'quiz', i }
+  const SLIDERS = [
+    { key:'QB',      min:150, max:400, step:10,  unit:'mL/min', grp:'blood' },
+    { key:'Hct',     min:0.25,max:0.40,step:0.01,unit:'%',      grp:'blood', pct:true },
+    { key:'QDtotal', min:300, max:700, step:10,  unit:'mL/min', grp:'dial' },
+    { key:'QsPre',   min:0,   max:300, step:10,  unit:'mL/min', grp:'subst' },
+    { key:'QsPost',  min:0,   max:120, step:5,   unit:'mL/min', grp:'subst' },
+    { key:'UFR',     min:0,   max:20,  step:1,   unit:'mL/min', grp:'subst' },
+    { key:'area',    min:1.5, max:2.5, step:0.1, unit:'m²',     grp:'memb', dec:1 },
+    { key:'hours',   min:3,   max:5,   step:0.5, unit:'h',      grp:'memb', dec:1 }
+  ];
+
+  /* ============== i18n ============== */
+  const T = {
+  ja: {
+    appTitle:'動かしてわかる透析のしくみ', appSub:'— 拡散と濾過で、何がどれだけ抜けるか',
+    feedbackTxt:'不具合報告', otherAppTxt:'TMPアプリ', otherAppTitle:'動かしてわかるTMP（圧と濾過）へ',
+    tabSim:'シミュレーター', tabScen:'シナリオ・問題', tabTips:'豆知識・解説',
+    chartTitle:'同じ仮想膜での瞬間クリアランスの比較', chartSub:'単純化モデルの推定値（mL/min）',
+    legDiff:'拡散の推定分', legConv:'濾過による上乗せの推定分',
+    solUrea:'尿素（小分子）', solB2m:'β2-MG（中分子）',
+    hdShort:'* HDの内部濾過は計算外',
+    modeShort:{ hd:'HD*', pre:'前希釈', post:'後希釈' },
+    modeLong:{ hd:'HD*', pre:'前希釈HDF', post:'後希釈HDF' },
+    invQd0:['膜入口の','透析液が0'], invOver:['濾過量が','血漿水を超える'], outRange:'参考値・範囲外',
+    hdNote:'* HDの値には、ハイフラックス膜で自然に起きる内部濾過・逆濾過を含めていません。内部濾過の寄与があるため、実際のハイフラックスHDの除去（特にβ2-MG）を低めに見積もることがあります（「豆知識・解説」タブの「HDの中で起きている濾過」）。',
+    sliderTitle:'条件を動かす',
+    grp:{ blood:'血液', dial:'透析液', subst:'補充液と除水（オンラインHDF）', memb:'膜と時間' },
+    sl:{
+      QB:['血流量 QB',''],
+      Hct:['ヘマトクリット','高いほど血漿が少なく、濾過できる余地が減る'],
+      QDtotal:['透析液の総供給流量','補充液もここから取る'],
+      QsPre:['前希釈の補充速度','前希釈HDFの棒だけに効く'],
+      QsPost:['後希釈の補充速度','後希釈HDFの棒だけに効く'],
+      UFR:['除水速度（患者からの正味の除水）','3方式すべてに共通'],
+      area:['膜面積','同じ膜で面積だけ変えたとみなす'],
+      hours:['治療時間','1回あたりの量（L）の計算に使う']
+    },
+    resetBtn:'⟲ 初期条件に戻す',
+    introTxt:'はじめての方は、「しくみを見る」でクリアランスと拡散のアニメーションを見てから、シナリオ1「HDの基本」を試してみてください。',
+    introGo:'シナリオ1を始める',
+    taskPrev:'◀ 戻る', taskNext:'次へ ▶', taskEnd:'終了', taskDone:'このシナリオはここまでです。「終了」を押すか、自由に動かしてみてください。',
+    stepOf:(a,b)=>`（${a}/${b}）`,
+    eqTitle:'前希釈と後希釈の換算（β2-MG）',
+    eqOk:(e,p)=>`このモデルで、β2-MGの瞬間クリアランスが前希釈 <b>${p.QsPre} mL/min</b>（${vol(p.QsPre,p)} L）と等しくなる後希釈の補充速度は <b>約${r0(e.qs)} mL/min</b>（約${vol(e.qs,p)} L、濾過率 ${r0(e.ff*100)}%）です。<br>補充液量の比は <b>約${e.ratio.toFixed(1)}倍</b>。この仮想膜・この条件での値で、実測で確認された比ではありません。`,
+    eqNomatch:(e,p)=>`後希釈の濾過率30%以内には、前希釈 ${p.QsPre} mL/min と同じβ2-MGクリアランス（${r0(e.target)} mL/min）になる条件がありません（<b>比較範囲内に同等条件なし</b>）。`,
+    eqZero:()=>'前希釈の効果が小さく、後希釈の補充0（HD＋除水）と同じかそれ以下です。',
+    eqNone0:()=>'前希釈の補充速度を0より大きくすると、ここに換算が表示されます。',
+    eqNa:()=>'前希釈が計算できない条件です（膜入口の透析液が0）。',
+    ffTitle:'後希釈の濾過率（血液流量基準）',
+    ffOk:'目安の範囲内', ffCaution:'注意（25%以上）', ffOut:'比較範囲外（30%超）', ffImp:'濾過量が血漿水を超えるため計算できません',
+    ffNote:'濾過率＝（後希釈の補充＋除水）÷ 血流量。濾過率が上がるほど膜の中で血液が濃縮され、TMP上昇や凝固のリスクが増します。色の境界は教材上の目安で、この教材では30%を比較の境界とし、超える条件は棒を薄く「参考値」として表示します（換算には使いません）。',
+    condTitle:'各方式の条件',
+    rowQs:'補充速度（mL/min）', rowQd:'膜に入る透析液（mL/min）', rowQuf:'総濾過（mL/min）', rowConc:'膜入口の濃度（患者側=100%）', rowFF:'濾過率（血液流量基準）',
+    concTxt:(u,b)=>`尿素 ${u}%<br>β2-MG ${b}%`,
+    splitPre:(p)=>`前希釈：総供給 ${p.QDtotal} → 補充 ${p.QsPre} ＋ 膜入口 ${p.QDtotal-p.QsPre} mL/min`,
+    splitPost:(p)=>`後希釈：総供給 ${p.QDtotal} → 補充 ${p.QsPost} ＋ 膜入口 ${p.QDtotal-p.QsPost} mL/min`,
+    volTitle:(h)=>`1回（${h}時間）あたりの量`,
+    volCols:['', '補充液', '総濾過量', '患者の除水量'],
+    modelNote:'数値は、決まった式と仮の膜パラメータで計算した瞬間クリアランスの推定値です。治療中の濃度変化、タンパクの付着、吸着、再循環などは含めていません。傾向を見るための目安で、実機・実測の値を再現するものではありません。',
+    scenTitle:'シナリオ', scenLead:'選ぶとシミュレーターに切り替わり、条件が自動で設定されます。「次へ」で順に進みます。',
+    quizTitle:'問題', quizLead:'答えを選んで「答え合わせ」を押してください。「シミュレーターで確かめる」で実際に動かせます。',
+    quizCheck:'答え合わせ', quizTry:'シミュレーターで確かめる', quizOk:'正解', quizNg:'ちがいます', quizPick:'答えを1つ選んでください',
+    tipsTitle:'豆知識・解説',
+    creditLine:'BY KARIAGEPOMPADOUR · v'
+  },
+  en: {
+    appTitle:'Dialysis in Motion', appSub:'— What diffusion and convection remove',
+    feedbackTxt:'Report a bug', otherAppTxt:'TMP app', otherAppTitle:'Go to TMP in Motion (pressure and ultrafiltration)',
+    tabSim:'Simulator', tabScen:'Scenarios & Problems', tabTips:'Tips & Explanations',
+    chartTitle:'Instantaneous clearance on the same virtual membrane', chartSub:'Estimates from a simplified model (mL/min)',
+    legDiff:'Diffusion (estimated)', legConv:'Added by convection (estimated)',
+    solUrea:'Urea (small)', solB2m:'β2-MG (middle)',
+    hdShort:'* HD internal filtration not included',
+    modeShort:{ hd:'HD*', pre:'Pre', post:'Post' },
+    modeLong:{ hd:'HD*', pre:'Pre-dilution HDF', post:'Post-dilution HDF' },
+    invQd0:['No dialysate','at the inlet'], invOver:['Filtration exceeds','plasma water'], outRange:'Reference only',
+    hdNote:'* The HD values do not include the internal filtration and backfiltration that occur naturally in high-flux membranes. Because of internal filtration, the model may underestimate removal in real high-flux HD, especially of β2-MG (see "Filtration hidden inside HD" in the Tips tab).',
+    sliderTitle:'Change the conditions',
+    grp:{ blood:'Blood', dial:'Dialysate', subst:'Substitution and fluid removal (online HDF)', memb:'Membrane and time' },
+    sl:{
+      QB:['Blood flow QB',''],
+      Hct:['Hematocrit','Higher Hct means less plasma and less room to filter'],
+      QDtotal:['Total dialysate supply','Substitution fluid is taken from this too'],
+      QsPre:['Pre-dilution substitution rate','Affects the pre-dilution bars only'],
+      QsPost:['Post-dilution substitution rate','Affects the post-dilution bars only'],
+      UFR:['Net fluid removal rate','Common to all three modes'],
+      area:['Membrane area','Same membrane, only the area changes'],
+      hours:['Treatment time','Used for the per-session volumes (L)']
+    },
+    resetBtn:'⟲ Back to default conditions',
+    introTxt:'New here? Watch the clearance and diffusion animations in "How it works", then try Scenario 1, "HD basics".',
+    introGo:'Start Scenario 1',
+    taskPrev:'◀ Back', taskNext:'Next ▶', taskEnd:'Close', taskDone:'This scenario ends here. Press "Close" or keep exploring.',
+    stepOf:(a,b)=>` (${a}/${b})`,
+    eqTitle:'Pre- vs post-dilution equivalence (β2-MG)',
+    eqOk:(e,p)=>`In this model, the post-dilution substitution rate that gives the same instantaneous β2-MG clearance as pre-dilution at <b>${p.QsPre} mL/min</b> (${vol(p.QsPre,p)} L) is <b>about ${r0(e.qs)} mL/min</b> (about ${vol(e.qs,p)} L, filtration fraction ${r0(e.ff*100)}%).<br>The substitution volume ratio is <b>about ${e.ratio.toFixed(1)}×</b>. This holds for this virtual membrane and these conditions only; it is not a measured ratio.`,
+    eqNomatch:(e,p)=>`Within a post-dilution filtration fraction of 30%, no condition gives the same β2-MG clearance (${r0(e.target)} mL/min) as pre-dilution at ${p.QsPre} mL/min (<b>no equivalent within the comparison range</b>).`,
+    eqZero:()=>'Pre-dilution adds so little here that it is no better than post-dilution with zero substitution (HD plus fluid removal).',
+    eqNone0:()=>'Set the pre-dilution substitution rate above 0 to see the equivalence here.',
+    eqNa:()=>'Pre-dilution cannot be calculated under these conditions (no dialysate at the membrane inlet).',
+    ffTitle:'Post-dilution filtration fraction (blood-flow basis)',
+    ffOk:'Within the usual range', ffCaution:'Caution (25% or more)', ffOut:'Outside the comparison range (over 30%)', ffImp:'Cannot be calculated: filtration exceeds plasma water flow',
+    ffNote:'Filtration fraction = (post-dilution substitution + fluid removal) ÷ blood flow. The higher it is, the more blood concentrates inside the membrane, raising TMP and the risk of clotting. The colours are teaching guides; this app uses 30% as its comparison boundary, and bars above it are faded as "reference only" (not used for the equivalence).',
+    condTitle:'Conditions for each mode',
+    rowQs:'Substitution (mL/min)', rowQd:'Dialysate into the membrane (mL/min)', rowQuf:'Total filtration (mL/min)', rowConc:'Concentration at membrane inlet (patient = 100%)', rowFF:'Filtration fraction (blood-flow basis)',
+    concTxt:(u,b)=>`Urea ${u}%<br>β2-MG ${b}%`,
+    splitPre:(p)=>`Pre-dilution: total supply ${p.QDtotal} → substitution ${p.QsPre} + membrane inlet ${p.QDtotal-p.QsPre} mL/min`,
+    splitPost:(p)=>`Post-dilution: total supply ${p.QDtotal} → substitution ${p.QsPost} + membrane inlet ${p.QDtotal-p.QsPost} mL/min`,
+    volTitle:(h)=>`Volumes per session (${h} h)`,
+    volCols:['', 'Substitution', 'Total filtration', 'Net fluid removal'],
+    modelNote:'The numbers are estimated instantaneous clearances from fixed equations and provisional membrane parameters. Changes in concentration during treatment, protein fouling, adsorption and recirculation are not included. Use them to see trends; they do not reproduce real machines or measurements.',
+    scenTitle:'Scenarios', scenLead:'Choosing one switches to the simulator and sets the conditions for you. Press "Next" to go step by step.',
+    quizTitle:'Problems', quizLead:'Choose an answer and press "Check". "Try it in the simulator" lets you see it for yourself.',
+    quizCheck:'Check', quizTry:'Try it in the simulator', quizOk:'Correct', quizNg:'Not quite', quizPick:'Please choose one answer',
+    tipsTitle:'Tips & Explanations',
+    creditLine:'BY KARIAGEPOMPADOUR · v'
+  }};
+
+  /* ===== シナリオ（set は初期条件からの変更点） ===== */
+  const SCEN = [
+    { ja:{ t:'HDの基本', d:'血流量と除水を動かして、尿素とβ2-MGの抜け方の違いを見る' },
+      en:{ t:'HD basics', d:'Change blood flow and fluid removal and compare how urea and β2-MG behave' },
+      steps:[
+        { set:{ QsPre:0, QsPost:0 },
+          ja:'補充を0にしました。補充がなければ前希釈も後希釈もHDと同じなので、3本の棒は同じ高さになります。棒の上の細いオレンジは、除水10 mL/minによる濾過の分です。',
+          en:'Substitution is now 0. Without substitution, pre- and post-dilution are the same as HD, so the three bars are equal. The thin orange part on top comes from the 10 mL/min fluid removal.' },
+        { set:{ QsPre:0, QsPost:0, UFR:0 },
+          ja:'除水も0にしました。オレンジが消え、このモデルでは拡散の推定分だけのHDになります（実際のハイフラックス膜では内部濾過も起きます）。尿素は大きく抜けますが、β2-MGは拡散だけではあまり抜けません。',
+          en:'Fluid removal is now 0 as well. The orange part disappears; in this model only the estimated diffusion remains (real high-flux membranes also have internal filtration). Urea is cleared well, but diffusion alone removes little β2-MG.' },
+        { set:{ QsPre:0, QsPost:0, UFR:0, QB:150 },
+          ja:'血流量を150 mL/minに下げました。尿素の棒が大きく下がります。β2-MGはあまり変わりません。',
+          en:'Blood flow is now 150 mL/min. The urea bars drop a lot. β2-MG hardly changes.' },
+        { set:{ QsPre:0, QsPost:0, UFR:0, QB:400 },
+          ja:'血流量を400 mL/minに上げました。尿素は大きく伸びますが、β2-MGはほとんど動きません。β2-MGは膜を拡散で通りにくいので、運ぶ血液を増やしても抜ける量は膜の側で頭打ちになるためです。',
+          en:'Blood flow is now 400 mL/min. Urea rises a lot, but β2-MG barely moves. β2-MG diffuses through the membrane poorly, so bringing more blood does not help much: the membrane is the bottleneck.' }
+      ]},
+    { ja:{ t:'膜面積', d:'膜を大きくすると、どの溶質が伸びるか' },
+      en:{ t:'Membrane area', d:'Which solute gains from a bigger membrane?' },
+      steps:[
+        { set:{ QsPre:0, QsPost:0, area:1.5 },
+          ja:'膜面積1.5 m²（補充0なので3本ともHDと同じ）。尿素とβ2-MGの棒の高さを覚えておいてください。',
+          en:'Membrane area 1.5 m² (no substitution, so all three bars equal HD). Note the heights of the urea and β2-MG bars.' },
+        { set:{ QsPre:0, QsPost:0, area:2.5 },
+          ja:'2.5 m²にしました。尿素はわずかしか伸びません。すでに膜に入る水の流量に近いところまで抜けていて、頭打ちに近いからです。β2-MGは膜の性能で制限されているので、面積の分だけはっきり伸びます。※このモデルは同じ膜で面積だけを変えた場合です。',
+          en:'Now 2.5 m². Urea rises only a little because it is already cleared close to the water flow entering the membrane. β2-MG is limited by the membrane itself, so it rises clearly with area. *This model assumes the same membrane with only the area changed.' }
+      ]},
+    { ja:{ t:'同じ補充量で比べる', d:'前希釈と後希釈に同じ量を入れると' },
+      en:{ t:'Same substitution rate', d:'Give pre- and post-dilution the same rate' },
+      steps:[
+        { set:{ QsPre:60, QsPost:60 },
+          ja:'前希釈と後希釈に同じ60 mL/minを入れました。β2-MGは後希釈のほうが高くなります。尿素はどちらもHDとあまり変わりません。',
+          en:'Pre- and post-dilution both get 60 mL/min. β2-MG is higher with post-dilution. Urea is not very different from HD in either.' },
+        { set:{ QsPre:60, QsPost:60 },
+          ja:'前希釈では、補充液で薄まった血液が膜に入ります。下の「各方式の条件」の「膜入口の濃度」を見てください。同じ量を濾過しても、薄い液を濾過しているので抜ける量が減ります。',
+          en:'In pre-dilution, blood diluted by substitution fluid enters the membrane. See "Concentration at membrane inlet" in the conditions table below. Filtering the same volume of a more dilute liquid removes less.' }
+      ]},
+    { ja:{ t:'濾過率の壁', d:'後希釈はどこまで増やせるか' },
+      en:{ t:'The filtration-fraction wall', d:'How far can post-dilution go?' },
+      steps:[
+        { set:{ QsPre:0, QsPost:40 },
+          ja:'後希釈40 mL/min。右の「後希釈の濾過率」メーターを見てください（スマホでは下）。',
+          en:'Post-dilution 40 mL/min. Watch the "post-dilution filtration fraction" meter (below on phones).' },
+        { set:{ QsPre:0, QsPost:60 },
+          ja:'60 mL/minにすると、濾過率が25%を超えて注意の色になります。',
+          en:'At 60 mL/min the filtration fraction passes 25% and turns to the caution colour.' },
+        { set:{ QsPre:0, QsPost:80 },
+          ja:'80 mL/minでは30%を超え、この教材の比較範囲外になります（後希釈の棒が薄くなります）。濾過率が上がるほど膜の中で血液が濃縮され、TMPの上昇や凝固のリスクが増します。30%は、この教材で比べるための境界です。',
+          en:'At 80 mL/min it exceeds 30% and leaves this app\'s comparison range (the post-dilution bars fade). The higher the filtration fraction, the more blood concentrates inside the membrane, raising TMP and the risk of clotting. 30% is the boundary this app uses for comparison.' },
+        { set:{ QsPre:0, QsPost:80, QB:370 },
+          ja:'血流量を370 mL/minに上げました。同じ80 mL/minでも濾過率は約24%に下がり、目安の範囲に戻ります。後希釈で量を増やすには血流量が要ります。',
+          en:'Blood flow is now 370 mL/min. With the same 80 mL/min, the filtration fraction falls to about 24%, back within the usual range. More post-dilution needs more blood flow.' }
+      ]},
+    { ja:{ t:'同じβ2-MGクリアランスで比べる', d:'前希釈200 mL/minは後希釈の何mL/min相当か' },
+      en:{ t:'Matching β2-MG clearance', d:'What post-dilution rate equals 200 mL/min pre-dilution?' },
+      steps:[
+        { set:{},
+          ja:'初期条件です。「前希釈と後希釈の換算」を見てください。このモデルでは、前希釈200 mL/minと同じβ2-MGクリアランスになる後希釈は約65 mL/minで、補充液量の比は約3倍です。',
+          en:'Default conditions. Look at "Pre- vs post-dilution equivalence". In this model, about 65 mL/min post-dilution gives the same β2-MG clearance as 200 mL/min pre-dilution, a substitution volume ratio of about 3×.' },
+        { set:{ QB:300 },
+          ja:'血流量を300 mL/minに上げました。換算量が増え、比は小さくなります。血流量が多いほど、前希釈で薄まる割合が小さくなるためです。',
+          en:'Blood flow is now 300 mL/min. The equivalent rate rises and the ratio falls, because higher blood flow means less relative dilution in pre-dilution.' },
+        { set:{ QB:200 },
+          ja:'血流量を200 mL/minに下げました。同じβ2-MGを後希釈で得ようとすると濾過率が30%を超えるので、比較範囲内に同等条件がありません。血流量が取れないときに前希釈が選ばれやすい理由の一つです。',
+          en:'Blood flow is now 200 mL/min. Matching the β2-MG clearance with post-dilution would push the filtration fraction above 30%, so there is no equivalent within the comparison range. This is one reason pre-dilution is chosen when blood flow is limited.' }
+      ]},
+    { ja:{ t:'透析液の取り分', d:'補充液を透析液から取ると、尿素はどうなるか' },
+      en:{ t:'Sharing the dialysate', d:'What happens to urea when substitution comes from the dialysate?' },
+      steps:[
+        { set:{},
+          ja:'総供給500 mL/minのうち前希釈に200を回すので、膜に入る透析液は300です。尿素の棒を見ると、前希釈はHDより低くなっています。透析液が減ったことと、血液が薄まったことの両方が効いています。',
+          en:'Of the 500 mL/min total supply, 200 goes to pre-dilution, so only 300 enters the membrane. In the urea panel, pre-dilution is lower than HD. Both the reduced dialysate and the diluted blood contribute.' },
+        { set:{ QDtotal:700 },
+          ja:'総供給を700 mL/minに上げました。前希釈でも膜に入る透析液は500になり、初期条件のHD（総供給500、尿素 約210 mL/min）と同じ透析液量です。それでも前希釈の尿素は約192 mL/minにとどまります。この差が、血液が薄まった分の低下です。（画面のHDは総供給700なので、さらに高くなっています）',
+          en:'Total supply is now 700 mL/min. Pre-dilution now gets 500 mL/min of dialysate into the membrane, the same as default HD (total 500, urea about 210 mL/min). Yet pre-dilution urea stays at about 192 mL/min. That gap is the loss from diluted blood. (The HD bar on screen uses a total of 700, so it is higher still.)' }
+      ]}
+  ];
+
+  /* ===== 問題 ===== */
+  const QUIZ = [
+    { ans:1, set:{ QsPre:0, QsPost:20 },
+      ja:{ q:'血流量と膜を変えずに、後希釈の補充速度を増やしていくと、大きく変化するのはどちら？',
+           c:['尿素','β2-MG','どちらも同じくらい'],
+           e:'β2-MGです。尿素はもともと拡散でよく抜けているので、濾過を足しても上乗せはわずかです。β2-MGは拡散では抜けにくいので、この条件では濾過を増やしたときの上乗せが尿素より大きくなります。後希釈のスライダーを動かして確かめてください。' },
+      en:{ q:'Keeping blood flow and membrane fixed, you increase the post-dilution substitution rate. Which changes more?',
+           c:['Urea','β2-MG','About the same'],
+           e:'β2-MG. Urea is already cleared well by diffusion, so convection adds little. β2-MG diffuses poorly, so under these conditions adding filtration raises it more than urea. Move the post-dilution slider to see it.' } },
+    { ans:2, set:{},
+      ja:{ q:'前希釈の補充200 mL/min、除水10 mL/minで4時間治療しました。補充液量・総濾過量・患者の除水量の組み合わせは？',
+           c:['48 L・48 L・2.4 L','50.4 L・48 L・2.4 L','48 L・50.4 L・2.4 L','48 L・2.4 L・50.4 L'],
+           e:'48 L・50.4 L・2.4 L です。膜で濾過される総量は「補充＋除水」（210 mL/min × 240分）で、そのうち補充液として戻した48 Lを差し引いた2.4 Lが患者から除いた水です。シミュレーターの「1回あたりの量」で確かめられます。' },
+      en:{ q:'Pre-dilution at 200 mL/min with fluid removal of 10 mL/min for 4 hours. Substitution volume, total filtration and net fluid removal are:',
+           c:['48 L, 48 L, 2.4 L','50.4 L, 48 L, 2.4 L','48 L, 50.4 L, 2.4 L','48 L, 2.4 L, 50.4 L'],
+           e:'48 L, 50.4 L, 2.4 L. The membrane filters substitution plus fluid removal (210 mL/min × 240 min). Subtracting the 48 L returned as substitution leaves 2.4 L removed from the patient. Check "Volumes per session" in the simulator.' } },
+    { ans:1, set:{},
+      ja:{ q:'初期条件で、前希釈HDFの尿素がHDより低いのはなぜ？',
+           c:['補充液に尿素が含まれているから','膜に入る透析液が減り、血液も補充液で薄まるから','尿素は濾過では抜けないから'],
+           e:'補充液を透析液から取るので膜に入る透析液が300 mL/minに減り、さらに薄まった血液が膜に入るからです。補充液に尿素は含まれず、尿素は濾過でも抜けます（ふるい係数1）。' },
+      en:{ q:'Under the default conditions, why is pre-dilution urea clearance lower than HD?',
+           c:['The substitution fluid contains urea','Less dialysate enters the membrane, and the blood is diluted','Urea is not removed by filtration'],
+           e:'Substitution is taken from the dialysate, so only 300 mL/min enters the membrane, and diluted blood enters it. The substitution fluid contains no urea, and urea passes freely with filtrate (sieving coefficient 1).' } },
+    { ans:0, set:{ QB:200, QsPre:0, QsPost:50 },
+      ja:{ q:'血流量を250から200 mL/minに下げると、この教材の比較範囲（濾過率30%以内）に収まる後希釈の補充速度の上限は？',
+           c:['下がる','変わらない','上がる'],
+           e:'下がります。濾過率＝（補充＋除水）÷血流量なので、血流量が減ると同じ濾過率で濾過できる量も減ります。除水10 mL/minなら、上限は65から50 mL/minに下がります。' },
+      en:{ q:'If blood flow falls from 250 to 200 mL/min, what happens to the maximum post-dilution rate that stays within this app\'s comparison range (filtration fraction up to 30%)?',
+           c:['It falls','It stays the same','It rises'],
+           e:'It falls. Filtration fraction = (substitution + fluid removal) ÷ blood flow, so less blood flow means less filtration at the same fraction. With 10 mL/min fluid removal, the limit drops from 65 to 50 mL/min.' } },
+    { ans:2, set:{ QsPre:0, QsPost:0, area:2.5 },
+      ja:{ q:'膜面積を大きくしても、尿素のクリアランスがあまり増えないのはなぜ？',
+           c:['尿素は膜を通れないから','面積を増やすと透析液が減るから','すでに膜に入る水の流量に近いところまで抜けていて、それ以上は血流量で決まるから'],
+           e:'尿素は膜を通りやすく、膜に入る水のかなりの部分からすでに抜けています。クリアランスは膜に入る流量を超えられないので、この条件では膜面積を増やしたときの上乗せが小さくなります。' },
+      en:{ q:'Why does urea clearance barely increase with a larger membrane?',
+           c:['Urea cannot pass the membrane','A larger area reduces dialysate flow','It is already close to the water flow entering the membrane, so blood flow sets the limit'],
+           e:'Urea passes the membrane easily and is already removed from much of the water entering it. Clearance cannot exceed the inlet flow, so under these conditions a larger membrane adds little.' } }
+  ];
+
+  /* ===== 豆知識・解説 ===== */
+  const TMP_URL = 'https://kariagepompadour.github.io/hemodialysis-tmp-simulator/';
+  const TIPS = {
+  ja: [
+    ['拡散と対流（濾過）', `<p><b>拡散</b>は、膜の両側の濃度差で溶質が膜を越えていく動きです。小さい分子ほど速く動くので、尿素のような小分子は拡散でよく抜けます。</p><p><b>対流（濾過）</b>は、水が膜を通るときに、溶けている溶質が一緒に運ばれる動きです。分子の大きさによる差が拡散より小さく、β2-ミクログロブリン（β2-MG）のような中分子を抜くのに向いています。</p><p>HDは主に拡散、HDFは拡散に対流を大きく上乗せした治療です。棒グラフの青が拡散、オレンジが対流の推定分です。</p>`],
+    ['ふるい係数', `<p>濾液の中の濃度が、血液側の濃度の何倍かを表す数字です。1なら水と一緒に素通り、0ならまったく通りません。</p><p>このアプリでは仮の値として、尿素1.0、β2-MG0.8を使っています。実際の値は膜の種類や、治療中のタンパクの付着で変わります。</p>`],
+    ['前希釈と後希釈', `<p><b>後希釈</b>は、膜を通った後の血液に補充液を加えます。膜に入る血液が薄まっていないので、同じ量を濾過しても運び出す溶質が多く効率が良い一方（濾液の濃度は、膜入口の濃度にふるい係数を掛けたものです）、膜の中で血液が濃縮されるので、濾過できる量に上限があります（濾過率）。</p><p><b>前希釈</b>は、膜に入る前の血液に補充液を加えます。薄まった血液から濾過するので同じ量では効率が落ちますが、膜の中で血液が濃縮されにくく、大量の補充ができます。日本では前希釈で大量に補充する施設が多いと言われています。</p><p>シミュレーターの「換算」は、このモデルでβ2-MGの瞬間クリアランスが等しくなる補充量の比です。比は血流量などの条件で変わり、実測で確認された比ではありません。</p>`],
+    ['濾過率は分母で変わる', `<p>濾過率は「濾過量÷何か」で、何で割るかによって数字が変わります。初期条件（後希釈60＋除水10＝70 mL/min、血流量250、Hct30%）で比べると次のとおりです。</p><ul><li><b>全血（血流量）で割る</b>：70÷250＝<b>28%</b>。このアプリのメーターはこれです。日本の現場で広く使われ、欧州の推奨（EUDIAL）も実用上この基準で、通常20〜25%、自動制御で30%程度に達し得ると説明されています。</li><li><b>血漿で割る</b>：70÷175＝<b>40%</b></li><li><b>血漿水で割る</b>：70÷163＝<b>約43%</b>。濾過できるのは血漿の水の部分なので、濃縮の度合いに一番近い見方です。</li></ul><p>ヘマトクリットが高いほど血漿が少ないので、同じ28%でも、実際の濃縮はきつくなります。論文や資料を読むときは、どの分母かを確認してください。</p>`],
+    ['オンラインHDFの透析液の取り分', `<p>オンラインHDFの補充液は、装置が透析液から作ります。このアプリでは「透析液の総供給流量」を入力にして、そこから補充液を分けています。総供給500 mL/minで補充200なら、膜に入る透析液は300です。</p><p>膜に入る透析液が減ると拡散が落ちるので、小分子のクリアランスが下がることがあります。機種や設定によっては、総供給を自動で増やして膜に入る透析液を保つものもあります。お使いの装置の表示が総供給か正味の流量かは、機種ごとに確認してください。</p>`],
+    ['HDの中で起きている濾過（内部濾過）', `<p>ハイフラックス膜のHDでは、膜の入口側で血液から透析液側へ濾過が起き、出口側で逆に透析液側から血液へ戻る（逆濾過）ことが知られています。見かけの除水量は変わりませんが、膜の中では対流が起きていて、中分子の除去を助けています。</p><p>このアプリの計算には内部濾過を含めていません。そのため、HDのβ2-MGは実際より低め、HDFとの差は大きめに見えます。内部濾過のしくみは、前作<a href="${TMP_URL}" target="_blank" rel="noopener">「動かしてわかるTMP」</a>の「膜の内側」表示で見られます。</p>`],
+    ['各方式の利点と制約', `<ul><li><b>HD</b>：小分子は拡散で十分に抜ける。中分子は拡散だけでは抜けにくい（内部濾過で一部は抜ける）。補充液を使わない。</li><li><b>前希釈HDF</b>：膜の中で血液が濃縮されにくく、大量の補充ができる。同じ補充量では効率が落ちる。補充液を透析液から取ると、膜に入る透析液が減り拡散が落ちる。</li><li><b>後希釈HDF</b>：同じ補充量での中分子除去の効率が高い。濾過率の上限があり、量を増やすには血流量が要る。膜の中で血液が濃縮され、TMPの上昇や凝固の原因になりやすい。</li></ul><p>どの方式が患者さんにとって良いかは、このアプリでは扱いません。ここで比べているのは、同じ仮想膜での抜け方だけです。</p>`],
+    ['クリアランスと血中濃度は別物', `<p>このアプリが示すのはクリアランス（抜く能力）で、血中濃度ではありません。血中濃度は「作られる量」と「抜ける量（透析＋残腎機能）」の釣り合いで決まります。</p><p>β2-MGは、HCVなどの慢性感染症、炎症、一部の血液の病気で作られる量が増えると、同じ透析をしていても高く出ることがあります。残腎機能の違いも効きます。濃度が高いときは、透析条件だけでなく、作られる量が増えていないかも考える必要があります。クリアランスを上げても濃度が思ったほど下がらないことがある理由の一つです。</p>`],
+    ['α1-MGについて', `<p><b>このアプリでα1-MGの棒がない理由</b>：α1-MG（分子量約3万3千）の抜け方は膜の種類で大きく変わり、一つの値で代表させると誤解を招くため、この教材では計算していません。血液中にはIgAと結合した大きな型もあります。</p><p><b>指標として使われている理由</b>：日本では、β2-MGより大きい分子がどれだけ抜けたかの目安として、α1-MGの除去率が使われています。</p><p><b>トレードオフ</b>：膜の孔を大きくするとα1-MGは抜けやすくなりますが、アルブミンの漏れも増えます。</p><p><b>わかっていること・わかっていないこと</b>：除去量を増やすことが患者さんの予後の改善につながるかについては、まだはっきりした結論が出ていない、と説明されています。</p>`],
+    ['このモデルについて', `<p>表示している値は「患者側の流入水相濃度を基準にした、治療開始時点の推定瞬間クリアランス」です。尿素は全血水（赤血球内の水を含む）、β2-MGは血漿水に溶けているとして計算しています。</p><pre>拡散（向流・Michaels式）
+  Z  = KoA / Qin × (1 − Qin / QD′)
+  Kd = Qin × (e^Z − 1) / (e^Z − Qin / QD′)
+拡散＋対流（近似）
+  K  = Kd + S × Quf × (1 − Kd / Qin)
+前希釈
+  Qin = Qe + Qs、K を Qe / (Qe + Qs) 倍して患者側に換算
+QD′ = 総供給 − 補充、Quf = 補充 + 除水</pre><p>仮の膜パラメータ（2.1 m²）：尿素 KoA 1100 mL/min・S 1.0、β2-MG KoA 50 mL/min・S 0.8。KoAは膜面積に比例させています。</p><p>含めていないもの：治療中の濃度変化、内部濾過、タンパクの付着による性能低下、吸着、シャント再循環。数値は傾向を見るための目安で、実機や実測の値を再現するものではありません。</p>`]
+  ],
+  en: [
+    ['Diffusion and convection', `<p><b>Diffusion</b> moves solutes across the membrane down a concentration gradient. Smaller molecules move faster, so small solutes such as urea are cleared well by diffusion.</p><p><b>Convection (filtration)</b> carries dissolved solutes along with water as it crosses the membrane. It depends less on molecular size than diffusion does, so it suits middle molecules such as beta-2 microglobulin (β2-MG).</p><p>HD relies mainly on diffusion; HDF adds a large convective component. In the chart, blue is the estimated diffusion share and orange the convection share.</p>`],
+    ['Sieving coefficient', `<p>The concentration in the filtrate divided by the concentration on the blood side. 1 means the solute passes freely with water; 0 means it does not pass at all.</p><p>This app uses provisional values: urea 1.0 and β2-MG 0.8. Real values depend on the membrane and fall with protein fouling during treatment.</p>`],
+    ['Pre- and post-dilution', `<p><b>Post-dilution</b> adds substitution fluid after the membrane. Blood enters the membrane undiluted, so the same filtration volume carries more solute and is efficient (filtrate concentration is the inlet concentration times the sieving coefficient), but blood concentrates inside the membrane, which limits how much can be filtered (filtration fraction).</p><p><b>Pre-dilution</b> adds substitution fluid before the membrane. Filtering diluted blood is less efficient for the same volume, but blood concentrates less, so large volumes are possible. Many Japanese centres are said to use high-volume pre-dilution.</p><p>The "equivalence" in the simulator is the substitution ratio that gives equal instantaneous β2-MG clearance in this model. It changes with blood flow and other conditions and is not a measured ratio.</p>`],
+    ['Filtration fraction depends on the denominator', `<p>Filtration fraction is "filtration ÷ something", and the number changes with what you divide by. Under the defaults (post-dilution 60 + fluid removal 10 = 70 mL/min, blood flow 250, Hct 30%):</p><ul><li><b>Divided by whole blood (blood flow)</b>: 70 ÷ 250 = <b>28%</b>. This is the meter in this app. It is widely used in Japanese practice, and the European recommendations (EUDIAL) also use it in practice, describing usual values of 20–25% and up to about 30% with automated control.</li><li><b>Divided by plasma</b>: 70 ÷ 175 = <b>40%</b></li><li><b>Divided by plasma water</b>: 70 ÷ 163 = <b>about 43%</b>. Only plasma water can be filtered, so this is closest to how concentrated the blood becomes.</li></ul><p>The higher the hematocrit, the less plasma there is, so the same 28% means more concentration in reality. When reading papers, check which denominator is used.</p>`],
+    ['Sharing the dialysate in online HDF', `<p>In online HDF the machine makes substitution fluid from dialysate. This app takes "total dialysate supply" as the input and splits substitution from it. With a total supply of 500 mL/min and substitution of 200, 300 mL/min enters the membrane.</p><p>Less dialysate at the membrane lowers diffusion, so small-solute clearance can fall. Some machines or settings raise the total supply automatically to keep the membrane flow. Whether your machine displays total or net flow depends on the model.</p>`],
+    ['Filtration hidden inside HD (internal filtration)', `<p>In high-flux HD, filtration from blood to dialysate occurs near the membrane inlet and backfiltration from dialysate to blood near the outlet. The net fluid removal is unchanged, but convection inside the membrane helps remove middle molecules.</p><p>This app does not include internal filtration. So HD β2-MG appears lower than in reality, and the gap to HDF looks larger. You can see internal filtration in the "inside the membrane" view of <a href="${TMP_URL}" target="_blank" rel="noopener">TMP in Motion</a>.</p>`],
+    ['Strengths and limits of each mode', `<ul><li><b>HD</b>: small solutes are cleared well by diffusion. Middle molecules are hard to remove by diffusion alone (internal filtration removes some). No substitution fluid.</li><li><b>Pre-dilution HDF</b>: blood concentrates less inside the membrane, so large substitution volumes are possible. Less efficient for the same volume. Taking substitution from the dialysate reduces membrane dialysate flow and diffusion.</li><li><b>Post-dilution HDF</b>: more efficient middle-molecule removal for the same volume. Limited by filtration fraction; more volume needs more blood flow. Blood concentrates inside the membrane, raising TMP and the risk of clotting.</li></ul><p>This app does not address which mode is better for patients. It only compares removal on the same virtual membrane.</p>`],
+    ['Clearance is not blood concentration', `<p>This app shows clearance (the ability to remove), not blood concentration. Blood concentration is the balance between generation and removal (dialysis plus residual kidney function).</p><p>β2-MG can run high despite the same dialysis when its generation rises, for example with chronic infections such as HCV, inflammation, or some blood disorders. Residual kidney function matters too. When the level is high, think about generation as well as dialysis settings. This is one reason why raising clearance may not lower the level as much as expected.</p>`],
+    ['About α1-MG', `<p><b>Why there is no α1-MG bar</b>: removal of α1-MG (about 33 kDa) varies greatly between membranes, and a single value would mislead, so this app does not calculate it. Part of it also circulates bound to IgA as a larger complex.</p><p><b>Why it is used as an index</b>: in Japan, α1-MG reduction ratio is used as a guide to how well molecules larger than β2-MG are removed.</p><p><b>The trade-off</b>: larger membrane pores remove more α1-MG but also leak more albumin.</p><p><b>What is and isn't known</b>: whether removing more of it improves patient outcomes is described as not yet clearly established.</p>`],
+    ['About this model', `<p>The values are "estimated instantaneous clearance at the start of treatment, referenced to the patient-side inflow water-phase concentration". Urea is treated as dissolved in whole-blood water (including red-cell water), and β2-MG in plasma water.</p><pre>Diffusion (counter-current, Michaels)
+  Z  = KoA / Qin × (1 − Qin / QD′)
+  Kd = Qin × (e^Z − 1) / (e^Z − Qin / QD′)
+Diffusion + convection (approximation)
+  K  = Kd + S × Quf × (1 − Kd / Qin)
+Pre-dilution
+  Qin = Qe + Qs; K is multiplied by Qe / (Qe + Qs) for the patient side
+QD′ = total supply − substitution, Quf = substitution + fluid removal</pre><p>Provisional membrane parameters (2.1 m²): urea KoA 1100 mL/min, S 1.0; β2-MG KoA 50 mL/min, S 0.8. KoA is scaled with membrane area.</p><p>Not included: concentration changes during treatment, internal filtration, loss of performance from protein fouling, adsorption, access recirculation. Use the numbers to see trends; they do not reproduce real machines or measurements.</p>`]
+  ]};
+  const REFS = {
+    ja:'参考文献：Michaels AS. Operating parameters and performance criteria for hemodialyzers and other membrane-separation devices. Trans Am Soc Artif Intern Organs. 1966;12:387–392. ／ Tattersall JE, Ward RA; EUDIAL group. Online haemodiafiltration: definition, dose quantification and safety revisited. Nephrol Dial Transplant. 2013;28:542–550. ／ <a href="https://guidelines.ukkidney.org/haemodialysis/appendices/appendix%20c/" target="_blank" rel="noopener">UK Kidney Association, Haemodialysis guideline, Appendix C</a>',
+    en:'References: Michaels AS. Operating parameters and performance criteria for hemodialyzers and other membrane-separation devices. Trans Am Soc Artif Intern Organs. 1966;12:387–392. / Tattersall JE, Ward RA; EUDIAL group. Online haemodiafiltration: definition, dose quantification and safety revisited. Nephrol Dial Transplant. 2013;28:542–550. / <a href="https://guidelines.ukkidney.org/haemodialysis/appendices/appendix%20c/" target="_blank" rel="noopener">UK Kidney Association, Haemodialysis guideline, Appendix C</a>'
+  };
+
+  /* ============== helpers ============== */
+  const $ = id => document.getElementById(id);
+  const r0 = x => Math.round(x);
+  function vol(rate, p){ return (rate * p.hours * 60 / 1000).toFixed(1); }
+  function L(){ return T[lang]; }
+  function fmtSlider(s, v){
+    if (s.pct) return Math.round(v * 100);
+    return s.dec ? Number(v).toFixed(s.dec) : Math.round(v);
+  }
+
+  /* ============== sliders ============== */
+  function buildSliders(){
+    const box = $('sliders'); box.innerHTML = '';
+    let grp = null;
+    SLIDERS.forEach(s => {
+      if (s.grp !== grp){
+        grp = s.grp;
+        const g = document.createElement('div'); g.className = 'grpLabel'; g.textContent = L().grp[grp];
+        box.appendChild(g);
+      }
+      const [name, hint] = L().sl[s.key];
+      const d = document.createElement('div'); d.className = 'slider';
+      d.innerHTML = `<div class="row"><label for="sl_${s.key}">${name}</label><span><span class="val" id="v_${s.key}"></span> <span class="small muted">${s.unit}</span>${['QsPre','QsPost','UFR'].includes(s.key) ? `<span class="small perSess" id="vL_${s.key}"></span>` : ''}</span></div>
+        <input type="range" id="sl_${s.key}" min="${s.min}" max="${s.max}" step="${s.step}">
+        ${hint ? `<div class="hint">${hint}</div>` : ''}`;
+      box.appendChild(d);
+      const inp = d.querySelector('input');
+      inp.value = P[s.key];
+      inp.addEventListener('input', () => { P[s.key] = Number(inp.value); render(); });
+    });
+  }
+  function syncSliders(){
+    SLIDERS.forEach(s => {
+      const inp = $('sl_' + s.key); if (inp) inp.value = P[s.key];
+      const v = $('v_' + s.key); if (v) v.textContent = fmtSlider(s, P[s.key]);
+      const vl = $('vL_' + s.key);
+      if (vl){
+        const h = Number(P.hours), hs = Number.isInteger(h) ? h : h.toFixed(1);
+        const lv = P[s.key] * h * 60 / 1000, ls = lv >= 10 ? Math.round(lv) : lv.toFixed(1);
+        vl.textContent = `${ls} L/${hs}h`;
+      }
+    });
+  }
+
+  /* ============== chart ============== */
+  function drawChart(){
+    const svg = $('chart');
+    const narrow = svg.getBoundingClientRect().width < 560;
+    const k = narrow ? 1.55 : 1;                       // スマホでは文字と棒を大きく描く
+    const panelW = 310, top = narrow ? 54 : 40, plotH = 190, base = top + plotH;
+    svg.setAttribute('viewBox', `0 0 640 ${base + (narrow ? 44 : 40)}`);
+    let out = '';
+    const sols = [['urea', L().solUrea], ['b2m', L().solB2m]];
+    const ff = postFF(P);
+    sols.forEach(([sol, title], pi) => {
+      const S = SOLUTES[sol];
+      const x0 = pi * (panelW + 20);
+      const ax = x0 + (narrow ? 50 : 44), aw = panelW - (narrow ? 54 : 50);
+      const y = v => base - Math.min(v, S.axisMax) / S.axisMax * plotH;
+      out += `<text x="${x0 + panelW / 2}" y="${narrow ? 32 : 22}" text-anchor="middle" font-size="${18 * k}" font-weight="800" fill="#eef2fb">${title}</text>`;
+      S.ticks.forEach(t => {
+        out += `<line x1="${ax}" x2="${ax + aw}" y1="${y(t)}" y2="${y(t)}" stroke="#2c3c5c" stroke-width="1"/>`;
+        out += `<text x="${ax - 6}" y="${y(t) + 5}" text-anchor="end" font-size="${14 * k}" fill="#9db0cf">${t}</text>`;
+      });
+      ['hd', 'pre', 'post'].forEach((mode, i) => {
+        const cx = ax + aw / 6 * (2 * i + 1), bw = narrow ? 70 : 58, bx = cx - bw / 2;
+        const c = clearance(mode, sol, P);
+        out += `<text x="${cx}" y="${base + (narrow ? 34 : 26)}" text-anchor="middle" font-size="${(narrow && lang === 'en' ? 15 : 17) * k}" font-weight="700" fill="#eef2fb">${L().modeShort[mode]}</text>`;
+        if (!c.ok){
+          const msg = c.reason === 'qd0' ? L().invQd0 : L().invOver;
+          out += `<rect x="${bx}" y="${base - 70}" width="${bw}" height="70" fill="none" stroke="#f87171" stroke-dasharray="4 3"/>`;
+          out += `<text x="${cx}" y="${base - 42}" text-anchor="middle" font-size="${11 * k}" fill="#f87171">${msg[0]}</text>`;
+          out += `<text x="${cx}" y="${base - 27}" text-anchor="middle" font-size="${11 * k}" fill="#f87171">${msg[1]}</text>`;
+          return;
+        }
+        const out30 = mode === 'post' && ff > FF_LIMIT;
+        const op = out30 ? 0.3 : 1;
+        const yD = y(c.diff), yT = y(c.total);
+        out += `<g opacity="${op}"><rect x="${bx}" y="${yD}" width="${bw}" height="${base - yD}" fill="#38bdf8" rx="2"/>`;
+        if (c.conv > 0.05) out += `<rect x="${bx}" y="${yT}" width="${bw}" height="${Math.max(yD - yT, 0.8)}" fill="#f59e0b" rx="2"/>`;
+        out += `</g>`;
+        out += `<text x="${cx}" y="${yT - 7}" text-anchor="middle" font-size="${17 * k}" font-weight="800" fill="${out30 ? '#9db0cf' : '#eef2fb'}">${r0(c.total)}</text>`;
+        if (out30) out += `<text x="${cx}" y="${yT - 7 - 21 * k}" text-anchor="middle" font-size="${12 * k}" font-weight="700" fill="#f87171">${L().outRange}</text>`;
+      });
+      out += `<line x1="${ax}" x2="${ax + aw}" y1="${base}" y2="${base}" stroke="#9db0cf" stroke-width="1.2"/>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  /* ============== info panels ============== */
+  function renderInfo(){
+    const l = L(), p = P;
+    // equivalence
+    const e = equivPost(p);
+    const eqf = { ok:l.eqOk, nomatch:l.eqNomatch, zero:l.eqZero, none0:l.eqNone0, na:l.eqNa }[e.kind];
+    $('eqText').innerHTML = eqf(e, p);
+    // filtration fraction
+    const ff = postFF(p);
+    const imp = !clearance('post', 'b2m', p).ok && clearance('post', 'b2m', p).reason === 'overfilt';
+    const pct = ff * 100;
+    const col = pct > 30 ? 'var(--bad)' : pct >= 25 ? 'var(--warn)' : 'var(--good)';
+    $('ffVal').textContent = pct.toFixed(1) + '%';
+    $('ffVal').style.color = col;
+    $('ffStatus').textContent = imp ? l.ffImp : pct > 30 ? l.ffOut : pct >= 25 ? l.ffCaution : l.ffOk;
+    $('ffStatus').style.color = col;
+    $('ffFill').style.width = Math.min(pct / 40 * 100, 100) + '%';
+    $('ffFill').style.background = col;
+    // conditions table
+    const mm = ['hd', 'pre', 'post'];
+    const qs = { hd:0, pre:p.QsPre, post:p.QsPost };
+    const qeU = waterFlow(p.QB, p.Hct, 'blood'), qeB = waterFlow(p.QB, p.Hct, 'plasma');
+    const cell = (m, f) => `<td>${f(m)}</td>`;
+    let h = `<thead><tr><th></th>${mm.map(m => `<th>${l.modeLong[m]}</th>`).join('')}</tr></thead><tbody>`;
+    h += `<tr><td>${l.rowQs}</td>${mm.map(m => cell(m, m => qs[m])).join('')}</tr>`;
+    h += `<tr><td>${l.rowQd}</td>${mm.map(m => cell(m, m => { const v = p.QDtotal - qs[m]; return v <= 0 ? `<span class="badTxt">${v}</span>` : v; })).join('')}</tr>`;
+    h += `<tr><td>${l.rowQuf}</td>${mm.map(m => cell(m, m => qs[m] + p.UFR)).join('')}</tr>`;
+    h += `<tr><td>${l.rowConc}</td>${mm.map(m => cell(m, m => m === 'pre'
+          ? l.concTxt(r0(qeU / (qeU + p.QsPre) * 100), r0(qeB / (qeB + p.QsPre) * 100))
+          : '100%')).join('')}</tr>`;
+    h += `<tr><td>${l.rowFF}</td>${mm.map(m => cell(m, m => {
+          if (m === 'pre') return '—';
+          const v = (qs[m] + p.UFR) / p.QB * 100;
+          const cls = v > 30 ? 'badTxt' : v >= 25 ? 'warnTxt' : '';
+          return `<span class="${cls}">${v.toFixed(1)}%</span>`;
+        })).join('')}</tr></tbody>`;
+    $('condTable').innerHTML = h;
+    $('splitText').innerHTML = l.splitPre(p) + '<br>' + l.splitPost(p);
+    // volumes
+    $('volTitle').textContent = l.volTitle(p.hours);
+    const c = l.volCols;
+    let v = `<thead><tr>${c.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>`;
+    mm.forEach(m => {
+      v += `<tr><td>${l.modeLong[m]}</td><td>${vol(qs[m], p)} L</td><td>${vol(qs[m] + p.UFR, p)} L</td><td>${vol(p.UFR, p)} L</td></tr>`;
+    });
+    $('volTable').innerHTML = v + '</tbody>';
+  }
+
+  function render(){
+    syncSliders();
+    drawChart();
+    renderInfo();
+  }
+
+  /* ============== views & history ============== */
+  function showView(v, fromPop){
+    const map = { sim:['tabSim','viewSim'], how:['tabHow','viewHow'], scen:['tabScen','viewScen'], tips:['tabTips','viewTips'] };
+    Object.keys(map).forEach(k => {
+      const on = k === v;
+      $(map[k][0]).classList.toggle('active', on);
+      $(map[k][0]).setAttribute('aria-selected', on ? 'true' : 'false');
+      $(map[k][1]).classList.toggle('active', on);
+    });
+    if (!fromPop){
+      const cur = history.state && history.state.view;
+      if (cur !== v) history.pushState({ view:v }, '');
+    }
+    window.scrollTo(0, 0);
+    measureTabBar();
+    if (v === 'how') setTimeout(() => { fitCanvas($('clCanvas')); fitCanvas($('dfCanvas')); }, 0);
+  }
+  window.addEventListener('popstate', e => showView((e.state && e.state.view) || 'sim', true));
+  function measureTabBar(){
+    const h = $('tabbar').getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--tab-h', Math.round(h) + 'px');
+  }
+  window.addEventListener('resize', () => { measureTabBar(); drawChart(); });
+
+  /* ============== scenarios / quiz ============== */
+  function applySet(set){
+    P = Object.assign({}, DEFAULTS, set);
+    render();
+  }
+  function startScenario(i){
+    hideIntro();
+    task = { kind:'scen', i, step:0 };
+    applySet(SCEN[i].steps[0].set);
+    showView('sim');
+    renderTask();
+  }
+  function stepScenario(d){
+    if (!task || task.kind !== 'scen') return;
+    const n = SCEN[task.i].steps.length;
+    const s = task.step + d;
+    if (s < 0) return;
+    if (s >= n){ task.step = n; renderTask(); return; }
+    task.step = s;
+    applySet(SCEN[task.i].steps[s].set);
+    renderTask();
+  }
+  function tryQuiz(i){
+    hideIntro();
+    task = { kind:'quiz', i };
+    applySet(QUIZ[i].set);
+    showView('sim');
+    renderTask();
+  }
+  function endTask(){ task = null; renderTask(); }
+  function renderTask(){
+    const b = $('taskBanner'), l = L();
+    if (!task){ b.classList.remove('show'); return; }
+    b.classList.add('show');
+    $('taskPrev').textContent = l.taskPrev; $('taskNext').textContent = l.taskNext; $('taskEnd').textContent = l.taskEnd;
+    if (task.kind === 'scen'){
+      const sc = SCEN[task.i], n = sc.steps.length;
+      const done = task.step >= n;
+      $('taskName').textContent = (lang === 'ja' ? `シナリオ${task.i + 1}：` : `Scenario ${task.i + 1}: `) + sc[lang].t + l.stepOf(Math.min(task.step + 1, n), n);
+      $('taskText').textContent = done ? l.taskDone : sc.steps[task.step][lang];
+      $('taskPrev').style.display = ''; $('taskNext').style.display = '';
+      $('taskPrev').disabled = task.step === 0;
+      $('taskNext').disabled = done;
+    } else {
+      const q = QUIZ[task.i][lang];
+      $('taskName').textContent = (lang === 'ja' ? `問題${task.i + 1}` : `Problem ${task.i + 1}`);
+      $('taskText').textContent = q.q;
+      $('taskPrev').style.display = 'none'; $('taskNext').style.display = 'none';
+    }
+  }
+  function buildScenList(){
+    $('scenList').innerHTML = SCEN.map((s, i) => `<button class="scItem" onclick="startScenario(${i})">
+      <div class="n">${lang === 'ja' ? 'シナリオ' + (i + 1) : 'Scenario ' + (i + 1)}</div>
+      <div class="t">${s[lang].t}</div><div class="d">${s[lang].d}</div></button>`).join('');
+  }
+  function buildQuiz(){
+    const l = L();
+    $('quizList').innerHTML = QUIZ.map((qz, i) => {
+      const q = qz[lang];
+      return `<div class="quiz" id="quiz${i}">
+        <div class="q">${lang === 'ja' ? '問題' : 'Problem '}${i + 1}. ${q.q}</div>
+        ${q.c.map((c, j) => `<label><input type="radio" name="qz${i}" value="${j}"> ${c}</label>`).join('')}
+        <div class="qbtns"><button class="btnPrimary" onclick="checkQuiz(${i})">${l.quizCheck}</button>
+        <button class="btnSub" onclick="tryQuiz(${i})">${l.quizTry}</button></div>
+        <div class="ans" id="ans${i}"></div></div>`;
+    }).join('');
+  }
+  function checkQuiz(i){
+    const sel = document.querySelector(`input[name="qz${i}"]:checked`);
+    const a = $('ans' + i), l = L();
+    a.classList.add('show');
+    if (!sel){ a.innerHTML = l.quizPick; return; }
+    const ok = Number(sel.value) === QUIZ[i].ans;
+    a.innerHTML = `<span class="${ok ? 'ok' : 'ng'}">${ok ? l.quizOk : l.quizNg}</span><br>${QUIZ[i][lang].e}`;
+  }
+
+  /* ============== intro ============== */
+  function hideIntro(){ $('introBanner').style.display = 'none'; }
+  function dismissIntro(){
+    hideIntro();
+    try { localStorage.setItem('clrsim_intro_dismissed', '1'); } catch (e) {}
+  }
+  function resetAll(){ task = null; renderTask(); applySet({}); }
+
+  /* ============== language ============== */
+  function applyLang(){
+    const l = L();
+    document.documentElement.lang = lang;
+    document.title = l.appTitle;
+    ['appTitle','appSub','feedbackTxt','otherAppTxt','tabSim','tabScen','tabTips','chartTitle','chartSub','legDiff','legConv',
+     'hdNote','hdShort','sliderTitle','resetBtn','introTxt','introGo','eqTitle','ffTitle','ffNote','condTitle','modelNote',
+     'scenTitle','scenLead','quizTitle','quizLead','tipsTitle'].forEach(k => { $(k).textContent = l[k]; });
+    $('otherAppLink').title = l.otherAppTitle;
+    $('hdNote2').textContent = l.hdNote;
+    $('otherAppLink').href = TMP_URL + '?lang=' + lang;
+    $('readmeLink').href = 'https://github.com/kariagepompadour/hemodialysis-clearance-simulator/blob/main/' + (lang === 'ja' ? 'README.ja.md' : 'README.md');
+    $('langBtn').textContent = lang === 'ja' ? 'EN' : '日本語';
+    $('tipsBody').innerHTML = TIPS[lang].map(([t, b], i) => `<details${i === 0 ? ' open' : ''}><summary>${t}</summary>${b}</details>`).join('');
+    $('refsBox').innerHTML = REFS[lang];
+    $('creditLine').textContent = l.creditLine + APP_VERSION;
+    buildSliders(); buildScenList(); buildQuiz(); applyHowLang();
+    render(); renderTask();
+    measureTabBar();
+  }
+  function toggleLang(){
+    lang = lang === 'ja' ? 'en' : 'ja';
+    try { localStorage.setItem('clrsim_lang', lang); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', u);
+    applyLang();
+  }
+
+  /* ===== 不具合・ご意見フォーム：その時の状態を1つ目の欄に自動で書き込んで開く ===== */
+  const FEEDBACK_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeFubPbCMs8x3hFxMKXE5KsN56Ke3uGzG4L-SAMbI5nE-nPog/viewform';
+  const FEEDBACK_ENTRY_STATE = 'entry.1799182697';
+  function openFeedbackForm(ev){
+    let text;
+    try {
+      const ua = navigator.userAgent;
+      const device = /iPhone|iPad|Android|Mobile/i.test(ua) ? 'スマホ/タブレット' : 'PC';
+      const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'その他';
+      const k = (m, s) => { const c = clearance(m, s, P); return c.ok ? r0(c.total) : c.reason; };
+      text = [
+        `動かしてわかる透析のしくみ v${APP_VERSION}`,
+        `言語: ${lang} / 画面: ${['sim','how','scen','tips'].find(v => $('view' + v[0].toUpperCase() + v.slice(1)).classList.contains('active'))}` + (task ? ` / ${task.kind}${task.i + 1}` : ''),
+        `QB=${P.QB} Hct=${r0(P.Hct * 100)} QD総=${P.QDtotal} 前希釈=${P.QsPre} 後希釈=${P.QsPost} 除水=${P.UFR} 膜=${P.area} 時間=${P.hours}`,
+        `尿素 HD/前/後=${k('hd','urea')}/${k('pre','urea')}/${k('post','urea')} β2-MG=${k('hd','b2m')}/${k('pre','b2m')}/${k('post','b2m')}`,
+        `端末: ${device} / ${browser} / 画面 ${window.innerWidth}x${window.innerHeight}`
+      ].join('\n');
+    } catch (e) {
+      text = 'v' + APP_VERSION + '（状態の取得に失敗）';
+    }
+    const url = FEEDBACK_FORM + '?usp=pp_url&' + FEEDBACK_ENTRY_STATE + '=' + encodeURIComponent(text);
+    window.open(url, '_blank', 'noopener');
+    if (ev) ev.preventDefault();
+    return false;
+  }
+
+  /* ============== しくみを見る（アニメーション） ============== */
+  const HOWT = {
+  ja: {
+    tabHow:'しくみを見る',
+    howBtnCl:'① クリアランスとは', howBtnDf:'② 拡散と対流',
+    clTitle:'クリアランスとは',
+    clLead:'クリアランスは「1分間に、どれだけの量の血液を完全にきれいにしたことになるか」を表す量（mL/min）です。抜けた物質の量そのものではありません。',
+    clModeLbl:'見え方', clModeReal:'実際の見え方', clModeCl:'クリアランスの見え方',
+    clConcLbl:'血中濃度', clConcFull:'治療のはじめ', clConcHalf:'治療の後半（入口濃度が半分・流量と膜は同じ）',
+    clBlood:'血液 250 mL/min', clDialyzer:'ダイアライザ', clDial:'透析液', clToPt:'患者へ', clBox:'□ 1箱＝血液10 mL　● 尿素の粒',
+    clStats:(m,n)=>[
+      `流れ込む血液：250 mL/min（10 mLの箱が1分に25個）`,
+      `1箱の粒：${n}個`,
+      m === 'real'
+        ? `<b>実際の見え方</b>：どの箱も ${n}個 → ${n * 0.2}個 に減って出ていく（80%減）`
+        : `<b>クリアランスの見え方</b>：25箱のうち20箱は空（完全にきれい）、5箱は手つかずで出ていく`,
+      `1分に抜ける粒：<b>${25 * n * 0.8}個</b>（どちらの見え方でも同じ）`,
+      `クリアランス：20箱 × 10 mL ＝ <b>200 mL/min</b>`,
+      `抜ける量 ＝ クリアランス × 濃度 ＝ 200 mL/min × ${n}個/10 mL ＝ <b>${25 * n * 0.8}個/分</b>`
+    ],
+    clNotes:[
+      '「実際の見え方」と「クリアランスの見え方」は、同じ現象の言い換えです。実際には血液全体が少しずつきれいになっていますが、それを「一部の血液が完全にきれいになった」と数え直したのがクリアランスです。空の箱が実際に患者へ戻るわけではありません。また「空」なのは図の尿素だけです。',
+      '「治療の後半」に切り替えると、1箱の粒が半分になります。クリアランスは200 mL/minのままですが、1分に抜ける粒は半分になります。抜ける量は濃度に比例します。血中濃度が高いままでも、抜け方が悪いとは限りません（作られる量が多いこともあります）。',
+      'クリアランスは血流量を超えられません。25箱すべてが空になっても250 mL/minが上限です。シミュレーターの尿素は、血液のうち尿素が溶けている水（全血水）の流量で計算しているので、上限は血流量より少し低くなります（血流量250・Hct30%なら約217 mL/min）。',
+      '数値（血流量250、クリアランス200）は説明用の切りのよい例で、シミュレーターの計算値とは別です。'
+    ],
+    dfTitle:'拡散と対流（模式図）',
+    dfLead:'膜をはさんで、上を血液、下を透析液が流れています。黄色の小さい粒は尿素のような小分子、紫の大きい粒はβ2-ミクログロブリン（β2-MG）のような中分子です。粒は勝手に動き回り（拡散）、膜の孔に当たると、小さい粒はよく通り抜け、大きい粒はめったに通れません。',
+    dfDialLbl:'透析液', dfCounter:'向流', dfCo:'並流', dfStop:'止める',
+    dfFiltLbl:'濾過', dfFiltOff:'なし', dfFiltOn:'あり（HDFのイメージ）', dfFiltStop:'透析液を止めると濾液の出口がないため、濾過はオフになります',
+    dfReset:'⟲ 最初から', dfPause:'⏸ 一時停止', dfPlay:'▶ 再生',
+    dfBlood:'血液 →', dfDialR:'← 透析液', dfDialF:'透析液 →', dfDialS:'透析液（止まっている）', dfMemb:'膜',
+    dfRemain:'血液出口に残る割合（入口＝100%）', dfWait:'測定中…', dfSmall:'小さい粒', dfBig:'大きい粒',
+    dfTry:'やってみよう',
+    dfSteps:[
+      '<b>そのまま見る</b>：小さい粒は次々と膜を越えて透析液側へ移ります。出口に残る割合は、小さい粒のほうがずっと低くなります。割合は条件を変えてから十数秒後に表示され、数％ほど揺れます。',
+      '<b>透析液を「止める」</b>（濾過なしで）：新しい透析液が来なくなるので、透析液側に粒がたまり、血液側へ戻る粒も増えて、濃度差が小さくなって正味の移動がほとんど止まります。透析液を流し続けるのは、濃度差を保つためです。',
+      '<b>「並流」にする</b>：透析液を血液と同じ向きに流します。小さい粒の残る割合が少し上がります（模式図では10ポイント前後）。向流では、血液の出口付近にいつもきれいな透析液が来るので、出口まで濃度差が保たれやすくなります。',
+      '<b>濾過を「あり」にする</b>：水が膜を通る流れに乗って、大きい粒も運ばれます（対流）。大きい粒の残る割合が下がります。HDFで中分子がよく抜ける理由です。HDでも除水の分だけ同じ対流が起きますが、量がずっと少ないので、ここではHDFのイメージとしています。'
+    ],
+    dfNote:'模式図です。粒の大きさ・動きの速さ・孔の数・流れの速さは見やすさを優先して決めたもので、実際の比率ではありません。表示の割合も、この模式図の中だけの値です。',
+    introHow:'しくみを見る'
+  },
+  en: {
+    tabHow:'How it works',
+    howBtnCl:'① What is clearance?', howBtnDf:'② Diffusion and convection',
+    clTitle:'What is clearance?',
+    clLead:'Clearance is the volume of blood that is, in effect, completely cleaned per minute (mL/min). It is not the amount of substance removed.',
+    clModeLbl:'View', clModeReal:'What actually happens', clModeCl:'The clearance view',
+    clConcLbl:'Blood concentration', clConcFull:'Start of treatment', clConcHalf:'Later in treatment (half the inlet concentration, same flows and membrane)',
+    clBlood:'Blood 250 mL/min', clDialyzer:'Dialyzer', clDial:'Dialysate', clToPt:'to patient', clBox:'□ 1 box = 10 mL of blood   ● urea',
+    clStats:(m,n)=>[
+      `Blood in: 250 mL/min (25 boxes of 10 mL per minute)`,
+      `Particles per box: ${n}`,
+      m === 'real'
+        ? `<b>What actually happens</b>: every box leaves with ${n * 0.2} of its ${n} particles (80% removed)`
+        : `<b>The clearance view</b>: 20 of the 25 boxes leave empty (completely cleaned), 5 leave untouched`,
+      `Particles removed per minute: <b>${25 * n * 0.8}</b> (the same in both views)`,
+      `Clearance: 20 boxes × 10 mL = <b>200 mL/min</b>`,
+      `Amount removed = clearance × concentration = 200 mL/min × ${n} per 10 mL = <b>${25 * n * 0.8} per minute</b>`
+    ],
+    clNotes:[
+      'The two views describe the same thing. In reality every part of the blood is partly cleaned; clearance re-counts that as "part of the blood was completely cleaned". Empty boxes do not actually return to the patient, and "empty" refers only to the urea in the picture.',
+      'Switch to "later in treatment" and each box holds half the particles. Clearance stays at 200 mL/min, but half as many particles are removed per minute. Removal is proportional to concentration. A level that stays high does not necessarily mean poor removal (generation may be high).',
+      'Clearance cannot exceed blood flow. Even if all 25 boxes left empty, 250 mL/min would be the ceiling. In the simulator, urea is calculated on the flow of blood water in which it is dissolved (whole-blood water), so the ceiling is a little below blood flow (about 217 mL/min at a blood flow of 250 and Hct 30%).',
+      'The numbers (blood flow 250, clearance 200) are round teaching examples, separate from the simulator\'s calculations.'
+    ],
+    dfTitle:'Diffusion and convection (schematic)',
+    dfLead:'Blood flows along the top and dialysate along the bottom, with a membrane between them. The small yellow particles stand for small solutes such as urea, the large purple ones for middle molecules such as beta-2 microglobulin (β2-MG). Particles wander randomly (diffusion); when they hit a pore, small ones pass easily and large ones rarely do.',
+    dfDialLbl:'Dialysate', dfCounter:'Counter-current', dfCo:'Co-current', dfStop:'Stop',
+    dfFiltLbl:'Filtration', dfFiltOff:'Off', dfFiltOn:'On (HDF-like)', dfFiltStop:'With the dialysate stopped there is no way out for filtrate, so filtration is off',
+    dfReset:'⟲ Restart', dfPause:'⏸ Pause', dfPlay:'▶ Play',
+    dfBlood:'Blood →', dfDialR:'← Dialysate', dfDialF:'Dialysate →', dfDialS:'Dialysate (stopped)', dfMemb:'membrane',
+    dfRemain:'Fraction left at the blood outlet (inlet = 100%)', dfWait:'measuring…', dfSmall:'Small', dfBig:'Large',
+    dfTry:'Try this',
+    dfSteps:[
+      '<b>Just watch</b>: small particles keep crossing into the dialysate. Far fewer small particles than large ones remain at the outlet. The fractions appear a dozen or so seconds after a change and wobble by a few percent.',
+      '<b>Stop the dialysate</b> (filtration off): no fresh dialysate arrives, so particles pile up on the dialysate side, more drift back into the blood, and net transfer almost stops. Dialysate keeps flowing to maintain the concentration gradient.',
+      '<b>Switch to co-current</b>: dialysate flows the same way as blood. Slightly more small particles remain (about 10 points in this schematic). With counter-current flow, fresh dialysate always meets the blood near its outlet, so the gradient is kept up to the end.',
+      '<b>Turn filtration on</b>: water crossing the membrane carries large particles with it (convection). Fewer large particles remain. This is why HDF removes middle molecules better. HD also has this convection in proportion to fluid removal, but far less, so the button is labelled as HDF-like.'
+    ],
+    dfNote:'This is a schematic. Particle sizes, speeds, pore numbers and flow rates were chosen for visibility, not real proportions. The fractions shown apply only to this schematic.',
+    introHow:'How it works'
+  }};
+  const H = () => HOWT[lang];
+  let howPage = 'cl';
+  const CL = { mode:'real', half:false, boxes:[], free:[], spawnT:0, idx:0 };
+  const DF = { dial:'counter', filt:false, paused:false, parts:[], acc:{ s:0, b:0 }, t:0, coh:{}, remS:null, remB:null, since:0 };
+
+  function setHowPage(p){
+    howPage = p;
+    $('howCl').style.display = p === 'cl' ? '' : 'none';
+    $('howDf').style.display = p === 'df' ? '' : 'none';
+    $('howBtnCl').classList.toggle('active', p === 'cl');
+    $('howBtnDf').classList.toggle('active', p === 'df');
+    fitCanvas($('clCanvas')); fitCanvas($('dfCanvas'));
+  }
+  function setSeg(group, val){
+    document.querySelectorAll(`[data-seg="${group}"]`).forEach(b => b.classList.toggle('active', b.dataset.val === val));
+  }
+  function clSet(k, v){
+    if (k === 'mode') CL.mode = v; else CL.half = v === 'half';
+    setSeg('clMode', CL.mode); setSeg('clConc', CL.half ? 'half' : 'full');
+    CL.boxes = []; CL.free = []; CL.spawnT = 0; CL.idx = 0;
+    renderClStats();
+  }
+  // 透析液を止めると濾液の出口がなくなるので、濾過は自動でオフにして選べなくする
+  function dfSet(k, v){
+    if (k === 'dial'){ DF.dial = v; if (v === 'stop') DF.filt = false; }
+    else if (DF.dial !== 'stop') DF.filt = v === 'on';
+    setSeg('dfDial', DF.dial); setSeg('dfFilt', DF.filt ? 'on' : 'off');
+    document.querySelectorAll('[data-seg="dfFilt"]').forEach(b => { b.disabled = DF.dial === 'stop'; });
+    $('dfFiltStopNote').style.display = DF.dial === 'stop' ? '' : 'none';
+    dfMeasuring();
+  }
+  // 割合は、条件を変えて粒が入れ替わった後の、出口から出た粒÷入口から入った粒（数秒ごと、なめらかにして表示）
+  function dfMeasuring(){ DF.coh = {}; DF.since = DF.t; DF.remS = null; DF.remB = null; $('dfSmallVal').textContent = H().dfWait; $('dfBigVal').textContent = H().dfWait; }
+  function dfRestart(){ DF.parts = []; dfMeasuring(); }
+  function dfTogglePause(){ DF.paused = !DF.paused; $('dfPause').textContent = DF.paused ? H().dfPlay : H().dfPause; }
+  function renderClStats(){
+    const n = CL.half ? 5 : 10;
+    $('clStats').innerHTML = H().clStats(CL.mode, n).map(x => `<li>${x}</li>`).join('');
+  }
+  function applyHowLang(){
+    const h = H();
+    ['tabHow','howBtnCl','howBtnDf','clTitle','clLead','clModeLbl','clConcLbl','dfTitle','dfLead','dfDialLbl','dfFiltLbl','dfReset','dfRemain','dfTry','dfNote','clBoxLegend']
+      .forEach(k => { const e = $(k); if (e) e.innerHTML = k === 'clBoxLegend' ? h.clBox : h[k]; });
+    $('introHow').textContent = h.introHow;
+    $('dfFiltStopNote').textContent = h.dfFiltStop;
+    document.querySelectorAll('[data-seg]').forEach(b => { b.textContent = h[b.dataset.label]; });
+    $('dfPause').textContent = DF.paused ? h.dfPlay : h.dfPause;
+    if (DF.remS === null){ $('dfSmallVal').textContent = h.dfWait; $('dfBigVal').textContent = h.dfWait; }
+    $('clNotes').innerHTML = h.clNotes.map(x => `<li>${x}</li>`).join('');
+    $('dfSteps').innerHTML = h.dfSteps.map(x => `<li>${x}</li>`).join('');
+    $('dfSmallLbl').textContent = h.dfSmall; $('dfBigLbl').textContent = h.dfBig;
+    renderClStats();
+  }
+
+  // キャンバスを表示幅に合わせる（スマホでは座標系を狭くして文字を大きく見せる）
+  function fitCanvas(cv){
+    const w = cv.getBoundingClientRect().width;
+    if (!w) return;
+    const narrow = w < 560;
+    const isCl = cv.id === 'clCanvas';
+    // ②は計算領域を画面幅によらず固定し（600×400）、描画だけを縮尺する
+    cv._W = isCl ? (narrow ? 420 : 900) : DF_W;
+    cv._H = isCl ? (narrow ? 250 : 300) : DF_H;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(w * cv._H / cv._W * dpr);
+    cv.style.height = (w * cv._H / cv._W) + 'px';
+    cv._s = w * dpr / cv._W;
+    cv._css = w / cv._W;
+  }
+  function randn(){ let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  /* ----- ① クリアランス ----- */
+  function clGeom(W){
+    return W < 700
+      ? { x1:80, x2:340, by:66, bh:34, my:136, dy:160, dh:40, sp:38, bs:30, fs:16 }
+      : { x1:300, x2:620, by:62, bh:40, my:142, dy:165, dh:44, sp:48, bs:36, fs:17 };
+  }
+  function stepCl(dt, cv){
+    const W = cv._W, g = clGeom(W), speed = g.sp / 0.4;
+    CL.spawnT -= dt;
+    if (CL.spawnT <= 0){
+      CL.spawnT += 0.4;
+      const n = CL.half ? 5 : 10;
+      const full = CL.mode === 'cl' && CL.idx % 5 === 4;
+      const dots = [];
+      for (let k = 0; k < n; k++){
+        const rem = CL.mode === 'real' ? k < n * 0.8 : !full;
+        dots.push({ ox:4 + Math.random() * (g.bs - 8), oy:4 + Math.random() * (g.bs - 8), rem, at:g.x1 + (k + 0.5) / n * (g.x2 - g.x1), gone:false });
+      }
+      CL.boxes.push({ x:-g.bs - 4, dots });
+      CL.idx++;
+    }
+    CL.boxes.forEach(b => {
+      b.x += speed * dt;
+      b.dots.forEach(d => {
+        if (d.rem && !d.gone && b.x + g.bs / 2 >= d.at){
+          d.gone = true;
+          CL.free.push({ x:b.x + d.ox, y:g.by + 2 + d.oy, vy:70 });
+        }
+      });
+    });
+    CL.boxes = CL.boxes.filter(b => b.x < W + 10);
+    CL.free.forEach(f => {
+      const target = g.dy + g.dh / 2;
+      if (f.y < target){ f.y += f.vy * dt; } else { f.x -= 60 * dt; }
+    });
+    CL.free = CL.free.filter(f => f.x > -10);
+  }
+  function drawCl(cv){
+    const c = cv.getContext('2d'), W = cv._W, Hh = cv._H, g = clGeom(W), h = H();
+    c.setTransform(cv._s, 0, 0, cv._s, 0, 0);
+    c.clearRect(0, 0, W, Hh);
+    // 血液の管
+    c.fillStyle = 'rgba(230,57,70,0.14)'; c.fillRect(0, g.by - 6, W, g.bh + 12);
+    // 透析液の管
+    c.fillStyle = 'rgba(56,189,248,0.12)'; c.fillRect(0, g.dy, W, g.dh);
+    // ダイアライザ
+    c.strokeStyle = '#9db0cf'; c.lineWidth = 2; c.setLineDash([]);
+    c.strokeRect(g.x1, g.by - 22, g.x2 - g.x1, g.dy + g.dh - g.by + 34);
+    c.strokeStyle = '#cbd5e1'; c.setLineDash([8, 6]);
+    c.beginPath(); c.moveTo(g.x1, g.my); c.lineTo(g.x2, g.my); c.stroke(); c.setLineDash([]);
+    // 文字
+    c.font = `700 ${g.fs}px "Hiragino Sans","Noto Sans JP",sans-serif`; c.fillStyle = '#eef2fb'; c.textAlign = 'center';
+    c.fillText(h.clDialyzer, (g.x1 + g.x2) / 2, g.by - 30);
+    c.textAlign = 'left'; c.fillStyle = '#fca5a5'; c.fillText(h.clBlood + ' →', 4, g.by - 14);
+    c.textAlign = 'right'; c.fillText(h.clToPt + ' →', W - 4, g.by - 14);
+    c.fillStyle = '#7dd3fc'; c.textAlign = 'right'; c.fillText('← ' + h.clDial, W - 4, g.dy + g.dh + g.fs + 6);
+    // 箱
+    CL.boxes.forEach(b => {
+      const left = b.dots.filter(d => !d.gone).length;
+      c.fillStyle = left ? 'rgba(230,57,70,0.55)' : 'rgba(248,250,252,0.18)';
+      c.strokeStyle = left ? '#f87171' : '#e2e8f0'; c.lineWidth = 1.5;
+      c.fillRect(b.x, g.by + 2, g.bs, g.bs); c.strokeRect(b.x, g.by + 2, g.bs, g.bs);
+      c.fillStyle = '#facc15';
+      b.dots.forEach(d => { if (!d.gone){ c.beginPath(); c.arc(b.x + d.ox, g.by + 2 + d.oy, 3.2, 0, 7); c.fill(); } });
+    });
+    c.fillStyle = '#facc15';
+    CL.free.forEach(f => { c.beginPath(); c.arc(f.x, f.y, 3.2, 0, 7); c.fill(); });
+  }
+
+  /* ----- ② 拡散と対流 ----- */
+  const DF_W = 600, DF_H = 400, DF_V = 55, DF_VD = 55;                    // 計算領域と流速（画面幅に関係なく同じ）
+  const DF_G = { top:40, my:200, mt:8, bot:360, pitch:30, pore:16 };
+  const DF_R = { s:3.4, b:6.2 };                               // 大きい粒の直径12.4 < 孔16
+  const DF_WIN = 3, DF_TRANSIT = DF_W / DF_V;                  // 集計の時間帯（秒）、通過時間
+  function dfWin(w){ return DF.coh[w] || (DF.coh[w] = { ins:{ s:0, b:0 }, outs:{ s:0, b:0 } }); }
+  function inPore(x){ const g = DF_G, m = ((x % g.pitch) + g.pitch) % g.pitch; return m > (g.pitch - g.pore) / 2 && m < (g.pitch + g.pore) / 2; }
+  function stepDf(dt){
+    const W = DF_W, g = DF_G;
+    DF.t += dt;
+    const vb = DF_V, vd = DF.dial === 'counter' ? -DF_VD : DF.dial === 'co' ? DF_VD : 0;
+    const filt = DF.filt && DF.dial !== 'stop';
+    const win = Math.floor(DF.t / DF_WIN);
+    const rate = { s:30, b:12 };
+    ['s', 'b'].forEach(t => {
+      DF.acc[t] += rate[t] * dt;
+      while (DF.acc[t] >= 1){
+        DF.acc[t] -= 1;
+        DF.parts.push({ t, x:Math.random() * 6, y:g.top + 4 + Math.random() * (g.my - g.mt / 2 - g.top - 8), side:'b', w:win });
+        dfWin(win).ins[t]++;
+      }
+    });
+    const mTop = g.my - g.mt / 2, mBot = g.my + g.mt / 2;
+    const keep = [];
+    for (const p of DF.parts){
+      const sig = p.t === 's' ? 70 : 24;
+      const sd = sig * Math.sqrt(dt);
+      let nx = p.x + (p.side === 'b' ? vb : vd) * dt + randn() * sd * 0.5;
+      let ny = p.y + randn() * sd + (filt ? 12 * dt : 0);
+      if (p.side === 'b'){
+        if (ny < g.top) ny = 2 * g.top - ny;
+        if (ny > mTop){
+          const pr = p.t === 's' ? 0.55 : (filt ? 0.12 : 0.02);
+          if (inPore(nx) && Math.random() < pr){ p.side = 'd'; ny = mBot + (ny - mTop); }
+          else ny = 2 * mTop - ny;
+        }
+        if (nx < 0) nx = -nx;
+        if (nx > W){ dfWin(win).outs[p.t]++; continue; }
+      } else {
+        if (ny > g.bot) ny = 2 * g.bot - ny;
+        if (ny < mBot){
+          let pr = p.t === 's' ? 0.55 : 0.02;
+          if (filt) pr *= 0.3;
+          if (inPore(nx) && Math.random() < pr){ p.side = 'b'; ny = mTop - (mBot - ny); }
+          else ny = 2 * mBot - ny;
+        }
+        if (vd < 0 && nx < 0) continue;
+        if (vd > 0 && nx > W) continue;
+        if (vd === 0){ if (nx < 0) nx = -nx; if (nx > W) nx = 2 * W - nx; }
+        else { if (vd < 0 && nx > W) nx = 2 * W - nx; if (vd > 0 && nx < 0) nx = -nx; }
+      }
+      p.x = nx; p.y = Math.max(g.top, Math.min(g.bot, ny));
+      keep.push(p);
+    }
+    DF.parts = keep;
+    // 条件を変えてから通過時間の1.2倍たった後の時間帯だけを集計する
+    let changed = false;
+    for (const k in DF.coh){
+      const c = DF.coh[k];
+      if (Number(k) === win) continue;
+      if (Number(k) * DF_WIN >= DF.since + DF_TRANSIT * 1.2 && c.ins.s && c.ins.b){
+        const rs = c.outs.s / c.ins.s, rb = c.outs.b / c.ins.b;
+        DF.remS = DF.remS === null ? rs : DF.remS * 0.75 + rs * 0.25;
+        DF.remB = DF.remB === null ? rb : DF.remB * 0.75 + rb * 0.25;
+        changed = true;
+      }
+      delete DF.coh[k];
+    }
+    if (changed){
+      const f = v => Math.round(Math.min(v, 1) * 100) + '%';
+      $('dfSmallVal').textContent = f(DF.remS); $('dfBigVal').textContent = f(DF.remB);
+    }
+  }
+  function drawDf(cv){
+    const c = cv.getContext('2d'), W = DF_W, Hh = DF_H, g = DF_G, h = H();
+    const fs = (cv._css < 0.75 ? 13 : 15) / cv._css;            // 画面上で13〜15pxの文字
+    c.setTransform(cv._s, 0, 0, cv._s, 0, 0);
+    c.clearRect(0, 0, W, Hh);
+    c.fillStyle = 'rgba(230,57,70,0.12)'; c.fillRect(0, g.top, W, g.my - g.mt / 2 - g.top);
+    c.fillStyle = DF.dial === 'stop' ? 'rgba(148,163,184,0.12)' : 'rgba(56,189,248,0.12)'; c.fillRect(0, g.my + g.mt / 2, W, g.bot - g.my - g.mt / 2);
+    // 膜（孔のある壁）
+    c.fillStyle = '#64748b';
+    const seg = (g.pitch - g.pore) / 2;
+    for (let x = 0; x < W; x += g.pitch){
+      c.fillRect(x, g.my - g.mt / 2, seg, g.mt);
+      c.fillRect(x + seg + g.pore, g.my - g.mt / 2, seg, g.mt);
+    }
+    if (DF.filt && DF.dial !== 'stop'){
+      c.strokeStyle = 'rgba(245,158,11,0.8)'; c.lineWidth = 2;
+      for (let x = g.pitch / 2; x < W; x += g.pitch * 3){
+        c.beginPath(); c.moveTo(x, g.my - 22); c.lineTo(x, g.my + 16); c.moveTo(x - 5, g.my + 10); c.lineTo(x, g.my + 16); c.lineTo(x + 5, g.my + 10); c.stroke();
+      }
+    }
+    for (const p of DF.parts){
+      c.fillStyle = p.t === 's' ? '#facc15' : '#c084fc';
+      c.beginPath(); c.arc(p.x, p.y, DF_R[p.t], 0, 7); c.fill();
+    }
+    c.font = `700 ${fs}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    c.textAlign = 'left'; c.fillStyle = '#fca5a5'; c.fillText(h.dfBlood, 6, g.top - 10);
+    c.fillStyle = '#7dd3fc';
+    const dl = DF.dial === 'counter' ? h.dfDialR : DF.dial === 'co' ? h.dfDialF : h.dfDialS;
+    c.textAlign = DF.dial === 'counter' ? 'right' : 'left';
+    c.fillText(dl, DF.dial === 'counter' ? W - 6 : 6, g.bot + fs + 8);
+    c.textAlign = 'right'; c.fillStyle = '#cbd5e1'; c.fillText(h.dfMemb, W - 6, g.my - 10);
+  }
+
+  let howLast = 0;
+  function howLoop(ts){
+    const dt = Math.min(0.05, howLast ? (ts - howLast) / 1000 : 0.016);
+    howLast = ts;
+    if ($('viewHow').classList.contains('active') && !document.hidden){
+      if (howPage === 'cl'){ const cv = $('clCanvas'); if (!cv._W) fitCanvas(cv); if (cv._W){ stepCl(dt, cv); drawCl(cv); } }
+      else { const cv = $('dfCanvas'); if (!cv._W) fitCanvas(cv); if (cv._W){ if (!DF.paused){ stepDf(dt / 2); stepDf(dt / 2); } drawDf(cv); } }
+    }
+    requestAnimationFrame(howLoop);
+  }
+  requestAnimationFrame(howLoop);
+  window.addEventListener('resize', () => { fitCanvas($('clCanvas')); fitCanvas($('dfCanvas')); });
+
+  /* ============== init ============== */
+  (function init(){
+    const qp = new URLSearchParams(location.search).get('lang');
+    let saved = null;
+    try { saved = localStorage.getItem('clrsim_lang'); } catch (e) {}
+    lang = qp === 'en' || qp === 'ja' ? qp : saved === 'en' ? 'en' : 'ja';
+    history.replaceState({ view:'sim' }, '');
+    let dismissed = false;
+    try { dismissed = localStorage.getItem('clrsim_intro_dismissed') === '1'; } catch (e) {}
+    if (!dismissed) $('introBanner').style.display = '';
+    applyLang();
+  })();
+</script>
+</body>
+</html>
