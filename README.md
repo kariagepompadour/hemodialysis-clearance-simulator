@@ -1,4 +1,4 @@
-# Dialysis in Motion — Diffusion and Convection Teaching Tool for Hemodialysis
+# Clearance in Motion — Diffusion and Convection Teaching Tool for Hemodialysis
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Web%20Browser-green)
@@ -25,7 +25,7 @@ It is the companion to [TMP in Motion](https://github.com/kariagepompadour/hemod
 </td>
 <td valign="top" width="320">
 
-<img src="poster_en.png" width="320" alt="Dialysis in Motion poster (EN)">
+<img src="poster_en.png" width="320" alt="Clearance in Motion poster (EN)">
 
 </td>
 </tr>

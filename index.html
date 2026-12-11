@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>動かしてわかる透析のしくみ</title>
+<title>動かしてわかるクリアランス</title>
 <meta name="description" content="HD・前希釈HDF・後希釈HDFで、尿素とβ2-MGのクリアランスがどう変わるかを、条件を動かしながら比べる教材です。">
 <style>
   :root{
@@ -316,8 +316,8 @@
 
 <script>
   // ===== 版番号と、開いたときの最新版チェック =====
-  // アプリを直したら、この版番号を必ず上げる（例 2026-12-11a → 2026-12-12a）
-  const APP_VERSION = '2026-12-12a';
+  // アプリを直したら、この版番号を必ず上げる（例 2026-12-11a → 2026-12-12b）
+  const APP_VERSION = '2026-12-12b';
   (function checkForNewerVersion(){
     if (location.protocol === 'file:') return;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
@@ -414,7 +414,7 @@
   /* ============== i18n ============== */
   const T = {
   ja: {
-    appTitle:'動かしてわかる透析のしくみ', appSub:'— 拡散と濾過で、何がどれだけ抜けるか',
+    appTitle:'動かしてわかるクリアランス', appSub:'— 拡散と濾過で、何がどれだけ抜けるか',
     feedbackTxt:'不具合報告', otherAppTxt:'TMPアプリ', otherAppTitle:'動かしてわかるTMP（圧力と濾過のしくみ）へ',
     tabSim:'シミュレーター', tabScen:'シナリオ・問題', tabTips:'豆知識・解説',
     chartTitle:'同じ仮想膜での瞬間クリアランスの比較', chartSub:'単純化モデルの推定値（mL/min）',
@@ -466,7 +466,7 @@
     creditLine:'BY KARIAGEPOMPADOUR · v'
   },
   en: {
-    appTitle:'Dialysis in Motion', appSub:'— What diffusion and convection remove',
+    appTitle:'Clearance in Motion', appSub:'— What diffusion and convection remove',
     feedbackTxt:'Report a bug', otherAppTxt:'TMP app', otherAppTitle:'Go to TMP in Motion (pressure and ultrafiltration)',
     tabSim:'Simulator', tabScen:'Scenarios & Problems', tabTips:'Tips & Explanations',
     chartTitle:'Instantaneous clearance on the same virtual membrane', chartSub:'Estimates from a simplified model (mL/min)',
@@ -972,7 +972,7 @@ QD′ = total supply − substitution, Quf = substitution + fluid removal</pre><
       const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'その他';
       const k = (m, s) => { const c = clearance(m, s, P); return c.ok ? r0(c.total) : c.reason; };
       text = [
-        `動かしてわかる透析のしくみ v${APP_VERSION}`,
+        `動かしてわかるクリアランス v${APP_VERSION}`,
         `言語: ${lang} / 画面: ${['sim','how','scen','tips'].find(v => $('view' + v[0].toUpperCase() + v.slice(1)).classList.contains('active'))}` + (task ? ` / ${task.kind}${task.i + 1}` : ''),
         `QB=${P.QB} Hct=${r0(P.Hct * 100)} QD総=${P.QDtotal} 前希釈=${P.QsPre} 後希釈=${P.QsPost} 除水=${P.UFR} 膜=${P.area} 時間=${P.hours}`,
         `尿素 HD/前/後=${k('hd','urea')}/${k('pre','urea')}/${k('post','urea')} β2-MG=${k('hd','b2m')}/${k('pre','b2m')}/${k('post','b2m')}`,

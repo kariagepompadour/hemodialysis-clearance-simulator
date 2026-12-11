@@ -1,5 +1,5 @@
-# 動かしてわかる透析のしくみ
-**(Dialysis in Motion — Diffusion and Convection Teaching Tool for Hemodialysis)**
+# 動かしてわかるクリアランス
+**(Clearance in Motion — Diffusion and Convection Teaching Tool for Hemodialysis)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Web%20Browser-green)
@@ -26,7 +26,7 @@ English: [README.md](README.md)
 </td>
 <td valign="top" width="320">
 
-<img src="poster_ja.png" width="320" alt="動かしてわかる透析のしくみ ポスター（日本語）">
+<img src="poster_ja.png" width="320" alt="動かしてわかるクリアランス ポスター（日本語）">
 
 </td>
 </tr>
